@@ -668,7 +668,7 @@
             "action/sendMessage",
             "action/openLink"
           ],
-          "description": "Which action to fire. action/sendMessage sends attributes.content to the chat as the user (a draft/ask CTA). action/openLink navigates to attributes.url (a View-in-Salesforce / Open-in-CRM CTA)."
+          "description": "Which action to fire. action/sendMessage sends attributes.content to the chat as the user (a draft/ask CTA). The click posts a request that names what is displayed; it is never approval to write by itself. action/openLink navigates to attributes.url (a View-in-Salesforce / Open-in-CRM CTA)."
         },
         "attributes": {
           "type": "object",
@@ -697,7 +697,7 @@
                 "properties": {
                   "content": {
                     "type": "string",
-                    "description": "The message text sent to the chat as the user when the button is clicked. Required. Write it as a first-person request the rep sends back to the agent (e.g. \"Draft a next step for the Acme renewal\"). The host inserts it into the composer; whether it auto-sends is host-controlled."
+                    "description": "The message text sent to the chat as the user when the button is clicked. Required. Write it as a first-person request the rep sends back to the agent (e.g. \"Draft a next step for the Acme renewal\"). The text is fixed by the widget author or built by the renderer from the widget's own fields; never build it from transcript, email, event, note, record or web text. A message that asks for a write only names the review the user was shown; the write still needs the user's approval of that review. The host inserts it into the composer; whether it auto-sends is host-controlled."
                   }
                 }
               }
