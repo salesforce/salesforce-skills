@@ -1,6 +1,6 @@
 ---
 name: account-plan
-description: "Build or retrieve an account plan from Salesforce Account, AccountPlan, pipeline, activity, and relationship data, covering vision, priorities, competition, KPIs, and relationship risks. Use to review an existing plan or create one for a customer account."
+description: "Build or retrieve an account plan from Salesforce Account, AccountPlan, pipeline, activity, and relationship data, covering vision, priorities, competition, KPIs, and relationship risks. Use to review an existing plan, create one for a customer account, or handle a request to delete or remove an account plan."
 ---
 <!-- global-rules-bootstrap -->
 
@@ -8,7 +8,7 @@ description: "Build or retrieve an account plan from Salesforce Account, Account
 
 - **Execute silently between tool calls.** Do not output planning, progress, transition, waiting, or tool-result narration between calls. Execute tool calls silently and proceed directly to the next call. Parallelize independent tasks by batching tool calls into one turn whenever possible. Before the final output, speak only when the skill explicitly requires user input, approval, an exact notice, or material error/blocked reporting. Do not invent checkpoints.
 - **Keep the final output concise.** Return only the requested result or deliverable. Omit process recaps, tool-call details, redundant preambles or conclusions, and data already shown in a widget.
-- **⛔ WIDGET OUTPUT ONLY after data assembly.** Once all queries return, immediately call `display_widget` — at most a single one-line render-wait notice before it, and no summaries, transitions, or narration. If `display_widget` is unavailable or returns an error, produce the text fallback only. If it succeeds, that tool call is the final output: stop with no assistant text completion, even if a later section contains a fallback. The exceptions above do not apply after success.
+- **Widget-first output.** When this skill calls for a widget, complete the required reads and call `display_widget` once. After a successful tool result, always finish with one concise assistant sentence stating the grounded key takeaway. Do not repeat the widget's tables, metrics, or detailed content. If `display_widget` is unavailable or fails, use this skill's textual fallback and explain any material failure.
 - **Ground dynamic or custom relationship and field names before relying on them.** Fixed standard fields that this skill explicitly marks as requiring no grounding need no extra grounding call. On a name error, use the skill's documented grounding path when present; otherwise report the error instead of guessing or re-firing the same shape.
 - **Cite every value exactly as queried**; never fabricate; distinguish a blank value from a value that was not queried. Link each Salesforce record inline: `https://[instanceUrl]/lightning/r/[SObjectType]/[Id]/view`.
 - **Show human labels, never API/field literals.** In anything the user sees, print each field's grounded `label` (for example, "Deal Risk", not `Deal_Risk__c`) and record Names, never raw Ids or `__c` API names.
@@ -17,7 +17,7 @@ description: "Build or retrieve an account plan from Salesforce Account, Account
 - **Use plain language.** Choose terms any reader understands on first read, with no domain knowledge or cultural context required. Avoid jargon and colloquialisms, and make labels signal what follows. Test: would a reader unfamiliar with the idiom understand the term and know what content to expect? Use "No engagement", not "went dark" or "ghosted".
 - **Reproduce Salesforce terminology exactly.** Use the field labels, object names, and stage values the data returns; do not paraphrase them. Spell out acronyms on first use unless the term is an industry framework (for example, MEDDIC).
 - **Empty `MINE` scope → fail fast, then ask which scope.** If a `scope: MINE` read returns zero rows, **do not** widen to `scope: EVERYTHING` on your own. Stop, tell the user plainly that their own records (`scope: MINE`) came back empty, and ask which scope they want instead (for example, org-wide `EVERYTHING`, a named rep, or a named account) before re-running. Never invent records, and never silently fall back to org-wide.
-- **While following this skill, don't call `discover` or `describe`, and don't call any API or endpoint not written here. This file already has every query and widget reference you need. (Outside this skill, they're available as normal.)** Every Salesforce URL you need is in the skill. Don't guess REST paths: on a 404 or unknown-path error, fall back to a documented query in the skill, not to discovery. If you need a capability such as email, docs, Slack, calendar, or web research, use the other connector/MCP tools already available to you. Endpoint guessing and discovery add needless round-trips. Use only the skill-authorized `dispatch_readonly` and `dispatch` calls, directly with the queries given.
+- **While following this skill, don't call `discover` or `describe`, and don't call any API or endpoint not written here. This file already has every query and widget reference you need. (Outside this skill, they're available as normal.)** Every Salesforce URL you need is in the skill. Don't guess REST paths: on a 404 or unknown-path error, fall back to a documented query in the skill, not to discovery. If you need a capability such as email, docs, Slack, calendar, or web research, use the other connector/MCP tools already available to you. Endpoint guessing and discovery add needless round-trips. Use only the skill-authorized `dispatch_readonly` and `dispatch` calls, directly with the queries given; the only writes you may make are those written in this skill file, with the exact method and path shown — nothing else.
 <!-- /global-rules-bootstrap -->
 <!-- response-formatting -->
 ## Response formatting
@@ -34,6 +34,8 @@ Sales-org workers who want results fast. Minimize thinking when it's not needed;
 
 # Rules:
 
+- **⛔ The opportunity read's `first` is the number of rows the user asked for, never above 200.** With no count, or a count above 200 ("every", "all", any larger number), use `first: 200`. The cap is on rows read, so it applies even when the account has fewer open opportunities than the user asked for: a total above 200 is still read as 200. Opportunity rows are shown only in the account-plan widget. Send one opportunity detail read per request: never a second one to verify, complete or cross-check the first, because the stage counts already give the total. Read nothing more: no `nextRecordsUrl` or GraphQL `after` follow-up, no `OFFSET`, no file, and do not load the Spreadsheets, Documents or Sites skills. When the account has more open opportunities than were read, say in `answer`: "Showing <rows read> of <totalCount> open opportunities, the most a plan reads. Name one stage or a close-date range to see others, or open the account's Opportunities list in Salesforce for the full list."
+- **⛔ Every row-returning query has a `LIMIT` or `first` of 200 or less.** The number comes from this skill, never from a number in the user's request. Before sending a query, check its `LIMIT` or `first`; if it is missing or above 200, set it to 200 or less.
 - Parallelize independent reads — fire the account resolve and the AccountPlan-custom grounding in ONE turn.
 - **Pick View vs Create from the verb before doing anything.** View = show/get/pull up/view/see. Create = create/build/set up/draft/make. Ambiguous → ask which; **never fall through a view request into creating a record.**
 - On the create path, flag anything you can't source in plain words, never with a bracketed tag or label. Say it like this: "<field> hasn't been established in this org yet. Provide it before creation, or accept that it won't be created." Call this the missing-value sentence.
@@ -90,7 +92,7 @@ dispatch_readonly(method: "GET", url: "/services/data/v65.0/graphql",
 
 ```
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-  queryParams: { "q": "SELECT Id, Name, AccountId, Account.Name, AccountChallenges, AccountCmptvWeaknesses, AccountCompetitiveStrengths, AccountCompetitors, AccountIndustryTrends, AccountPrfmIndicators, AccountStrategicPriorities, AccountVision, RelationshipOpportunities, RelationshipStrengths, RelationshipThreats, RelationshipWeaknesses, StartDate, Status, LastModifiedDate FROM AccountPlan WHERE AccountId = '[Id]' ORDER BY LastModifiedDate DESC" })
+  queryParams: { "q": "SELECT Id, Name, AccountId, Account.Name, AccountChallenges, AccountCmptvWeaknesses, AccountCompetitiveStrengths, AccountCompetitors, AccountIndustryTrends, AccountPrfmIndicators, AccountStrategicPriorities, AccountVision, RelationshipOpportunities, RelationshipStrengths, RelationshipThreats, RelationshipWeaknesses, StartDate, Status, LastModifiedDate FROM AccountPlan WHERE AccountId = '[Id]' ORDER BY LastModifiedDate DESC LIMIT 200" })
 ```
 
 
@@ -122,7 +124,7 @@ dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/sobjects/<OBJ
 
 Use this explicitly authorized metadata endpoint for `Account`, `AccountPlan`, `Opportunity`, `AccountPlanObjective`, `AccountPlanObjectiveMeasure`, `Asset`, `OpportunityLineItem`, `Product2`, `PricebookEntry`, `Contract`, `Contact`, `Task`, `OpportunityContactRole`, and the evidence/junction objects identified by their returned reference targets or child relationships. Cache metadata per object. Read independent describes in parallel; a feature-gated object must not fail the other groups. Retain only confirmed fields and relationship spans in projections, WHERE, GROUP BY and ORDER BY. Metadata includes `fields[].name`, `label`, `type`, `referenceTo`, `relationshipName`, `picklistValues`, and `childRelationships[].childSObject`/`field`/`relationshipName`. Bind template placeholders from these results, never from a field-name guess or the mock.
 
-The query endpoint is `dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query", queryParams: { "q": "<GROUNDED_SINGLE_SELECT>" })`. Validate read-only single-statement SOQL; escape values, use resolved record IDs for scope, and never widen to other accounts. Follow a returned `nextRecordsUrl` using `dispatch_readonly(method: "GET", url: "<RETURNED_NEXT_RECORDS_URL>")` until `done: true`. This is the only authorized continuation path. Complete child collections separately. A bounded context read must be disclosed as such; never compute totals, product absence, or complete objective coverage from truncated rows. An unavailable/inaccessible group is a limitation, not proof of zero records. Mention a material limitation briefly in `answer` and omit only its unsupported keys, not the other supported cards.
+The query endpoint is `dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query", queryParams: { "q": "<GROUNDED_SINGLE_SELECT>" })`. Validate read-only single-statement SOQL; escape values, use resolved record IDs for scope, and never widen to other accounts. Follow a returned `nextRecordsUrl` using `dispatch_readonly(method: "GET", url: "<RETURNED_NEXT_RECORDS_URL>")` for at most 5 pages per query. If `done` is still false, stop, say in `answer` that the read was bounded, and omit totals, product absence and objective coverage that depend on the remaining rows. This is the only authorized continuation path. Complete child collections separately. A bounded context read must be disclosed as such; never compute totals, product absence, or complete objective coverage from truncated rows. An unavailable/inaccessible group is a limitation, not proof of zero records. Mention a material limitation briefly in `answer` and omit only its unsupported keys, not the other supported cards.
 
 ### V2a. Complete account metrics and supporting opportunities
 
@@ -135,14 +137,19 @@ dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
   queryParams: { "q": "SELECT IsWon, COUNT(Id) cnt, SUM(Amount) amt FROM Opportunity WHERE AccountId = '<ACCOUNT_ID>' AND IsClosed = true AND CloseDate = LAST_QUARTER GROUP BY IsWon" })
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
   queryParams: { "q": "SELECT IsWon, COUNT(Id) cnt, SUM(Amount) amt FROM Opportunity WHERE AccountId = '<ACCOUNT_ID>' AND IsClosed = true AND CloseDate = THIS_QUARTER GROUP BY IsWon" })
+```
+
+The open-opportunity detail read is not part of that batch. Run it once, after the stage counts return, with only `<ACCOUNT_ID>` replaced. Its `first` is the number of rows the user asked for, never above 200, and 200 when they gave no count. Right after the counts return and before the detail read, say one line: "Reading <first> of <totalCount> open opportunities."
+
+```
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-  queryParams: { "q": "SELECT Id, Name, StageName, Amount, CloseDate, Type, Description, NextStep FROM Opportunity WHERE AccountId = '<ACCOUNT_ID>' AND IsClosed = false ORDER BY CloseDate ASC, Id ASC" })
+  queryParams: { "queryInput": "{\"query\":\"query { uiapi { query { Opportunity(where: { and: [{ AccountId: { eq: \\\"<ACCOUNT_ID>\\\" } }, { IsClosed: { eq: false } }] }, first: 200, orderBy: { CloseDate: { order: ASC } }) { totalCount pageInfo { hasNextPage } edges { node { Id Name { value } StageName { value } Amount { value } CloseDate { value } Type { value } Description { value } NextStep { value } } } } } } }\"}" })
 ```
 
  - Stage counts come from the complete aggregate; sort count descending with stage name as tie-break, preserving the org's stage names. Each `stages` item is a split-meter segment: `value` and `label` are the count (value numeric, label the count as a string drawn inside the bar), and `detail` is the stage name (shown in the legend). The bar colors the segments with a dark-to-light blue scale in sorted order (largest count darkest), so the count-descending order carries the color — do not add a per-segment color field.
 - For each closed period, win rate is won count / (won + lost count). A confirmed empty aggregate means no closed deals, so no win rate; never turn an unknown denominator into 0%. Include `winRate` only with both periods defined. `LAST_QUARTER` / `THIS_QUARTER` are calendar quarters, current quarter to date; use explicit period labels. For a requested fiscal period, first obtain user-confirmed dates or dates explicitly recorded in the plan; never assume the org's fiscal start or copy the mock's FY26/FY27.
 - Closed-won `SUM(Amount)` is **closed-won opportunity amount**, not recognized revenue or annual recurring revenue (ARR). When using `accountMetrics.revenue` for this comparison, send `labels.revenue: "CLOSED-WON OPPORTUNITY AMOUNT"` (translated for a non-English prompt), and explain its basis in the source label. Do not relabel bookings as revenue. True revenue requires an actual revenue measure, otherwise omit that sub-block. Include comparisons only when both aggregate reads succeeded and the amount/currency basis is known; an all-null amount is not zero. In multicurrency orgs, ground `CurrencyIsoCode`, group amounts by currency, and display a comparison only for a common currency or an explicitly returned normalized basis. Never add mixed-currency amounts.
-- Do not use the Create path's first 10/25 opportunities or Account annual revenue for these account metrics. Follow pagination for the open-opportunity detail read; keep Ids and rationale for V2c and sources.
+- The detail read's `first` is never above 200, whatever the request. Detail rows come only from that one read; stage counts come from the aggregate query and stay complete. Do not use the Create path's first 10/25 opportunities or Account annual revenue for these account metrics. Keep Ids and rationale for V2c and sources.
 
 ### V2b. Structured objectives, measures and linked evidence
 
@@ -150,9 +157,9 @@ Ground AccountPlanObjective and AccountPlanObjectiveMeasure using the REST descr
 
 ```
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-  queryParams: { "q": "SELECT Id, <CONFIRMED_OBJECTIVE_FIELDS> FROM AccountPlanObjective WHERE <CONFIRMED_PLAN_FOREIGN_KEY> = '<PLAN_ID>' ORDER BY Id" })
+  queryParams: { "q": "SELECT Id, <CONFIRMED_OBJECTIVE_FIELDS> FROM AccountPlanObjective WHERE <CONFIRMED_PLAN_FOREIGN_KEY> = '<PLAN_ID>' ORDER BY Id LIMIT 200" })
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-  queryParams: { "q": "SELECT Id, <CONFIRMED_MEASURE_FIELDS> FROM AccountPlanObjectiveMeasure WHERE <CONFIRMED_OBJECTIVE_FOREIGN_KEY> IN (<QUOTED_OBJECTIVE_IDS>) ORDER BY Id" })
+  queryParams: { "q": "SELECT Id, <CONFIRMED_MEASURE_FIELDS> FROM AccountPlanObjectiveMeasure WHERE <CONFIRMED_OBJECTIVE_FOREIGN_KEY> IN (<QUOTED_OBJECTIVE_IDS>) ORDER BY Id LIMIT 200" })
 ```
 
 Run the measure query only after the objective IDs are known. Include confirmed owner relationship/name spans or read a metadata-confirmed owner using `/services/data/<apiVersion>/sobjects/<REFERENCED_OBJECT>/<RECORD_ID>`; do not infer plan ownership from Account ownership. If more than one metadata field could represent a required value, omit that value and state the ambiguity instead of guessing.
@@ -161,12 +168,12 @@ For every measure, inspect its **actual references and child relationships** for
 
 ```
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-  queryParams: { "q": "SELECT Id, <CONFIRMED_MEASURE_LINK>, <CONFIRMED_EVIDENCE_REFERENCE_FIELDS> FROM <CONFIRMED_EVIDENCE_OBJECT> WHERE <CONFIRMED_MEASURE_LINK> IN (<QUOTED_MEASURE_IDS>) ORDER BY Id" })
+  queryParams: { "q": "SELECT Id, <CONFIRMED_MEASURE_LINK>, <CONFIRMED_EVIDENCE_REFERENCE_FIELDS> FROM <CONFIRMED_EVIDENCE_OBJECT> WHERE <CONFIRMED_MEASURE_LINK> IN (<QUOTED_MEASURE_IDS>) ORDER BY Id LIMIT 200" })
 ```
 
 Direct evidence references on a measure need no junction. Use only targets confirmed by metadata; do not guess an evidence object. Missing evidence must not erase an independently grounded numeric measure, but a referenced document not read cannot support prose about its contents.
 
-`objectives.items` is one row per selected-plan objective, joined to its measures **by Id**, not by title. Preserve stored lifecycle status even if it differs from progress. Prefer explicit objective-level progress; otherwise use its sole measure or a measure/rollup explicitly designated authoritative by metadata or record evidence. If several measures disagree and no authority is established, never choose one arbitrarily: omit the progress-dependent row and summarize the measures/ambiguity in `answer`. Use explicit percentage progress only when its label/type/unit establishes the 0-100 scale (convert a documented 0-1 ratio to percent); otherwise calculate only from a confirmed current/baseline/target and direction definition, disclosing the formula. A simple increasing measure with documented zero baseline is current / target * 100. Never average unrelated measures, derive progress from stage/status, invent a zero baseline, or use the fixture's 40/10/15 percentages. The current widget row requires `status`, `objective`, numeric `progress`, and `due`; omit unsupported rows rather than fabricating those fields, and disclose partial coverage. Put the measure/evidence explanation in `detail` and `progressLabel`; use actual due dates and owner names. Only claim a complete objective count when every objective was read.
+`objectives.items` is one row per selected-plan objective, joined to its measures **by Id**, not by title. Preserve stored lifecycle status even if it differs from progress. Prefer explicit objective-level progress; otherwise use its sole measure or a measure/rollup explicitly designated authoritative by metadata or record evidence. If several measures disagree and no authority is established, never choose one arbitrarily: omit the progress-dependent row and summarize the measures/ambiguity in `answer`. Use explicit percentage progress only when its label/type/unit establishes the 0-100 scale (convert a documented 0-1 ratio to percent); otherwise calculate only from a confirmed current/baseline/target and direction definition, disclosing the formula. A simple increasing measure with documented zero baseline is current / target * 100. Never average unrelated measures, derive progress from stage/status, invent a zero baseline, or use the fixture's 40/10/15 percentages. The widget row requires `status`, `objective`, and `due`; `progress` is optional. Send a row for every objective that was read. When no progress is established under the rules above, omit `progress` and `progressLabel` (never send 0) and put each measure's current and target values in `detail`; when an objective has no due date, send `due: "Not set"`. Disclose partial coverage. Put the measure/evidence explanation in `detail` and `progressLabel`; use actual due dates and owner names. Only claim a complete objective count when every objective was read.
 
 ### V2c. Purchased products, product opportunities, renewal and expansion
 
@@ -174,14 +181,14 @@ Ground only the Asset, Contract and line-item/product objects needed by the scop
 
 ```
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-  queryParams: { "q": "SELECT Id, Name, Product2Id, Quantity, Status FROM Asset WHERE AccountId = '<ACCOUNT_ID>' ORDER BY Id" })
+  queryParams: { "q": "SELECT Id, Name, Product2Id, Quantity, Status FROM Asset WHERE AccountId = '<ACCOUNT_ID>' ORDER BY Id LIMIT 200" })
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-  queryParams: { "q": "SELECT Id, ContractNumber, Status, StartDate, EndDate, ContractTerm FROM Contract WHERE AccountId = '<ACCOUNT_ID>' AND Status = 'Activated' ORDER BY EndDate ASC, Id ASC" })
+  queryParams: { "q": "SELECT Id, ContractNumber, Status, StartDate, EndDate, ContractTerm FROM Contract WHERE AccountId = '<ACCOUNT_ID>' AND Status = 'Activated' ORDER BY EndDate ASC, Id ASC LIMIT 200" })
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-  queryParams: { "q": "SELECT Id, OpportunityId, Quantity, TotalPrice, PricebookEntry.Product2.Id, PricebookEntry.Product2.Name, PricebookEntry.Product2.Family FROM OpportunityLineItem WHERE OpportunityId IN (<QUOTED_OPEN_OPPORTUNITY_IDS>) ORDER BY OpportunityId, Id" })
+  queryParams: { "q": "SELECT Id, OpportunityId, Quantity, TotalPrice, PricebookEntry.Product2.Id, PricebookEntry.Product2.Name, PricebookEntry.Product2.Family FROM OpportunityLineItem WHERE OpportunityId IN (<QUOTED_OPEN_OPPORTUNITY_IDS>) ORDER BY OpportunityId, Id LIMIT 200" })
 ```
 
-Run the line-item query only when V2a returned scoped opportunity IDs. If Product2 is a direct confirmed relationship, use it instead of PricebookEntry; ground each relationship hop. For asset Product2Ids whose names were not returned, query `SELECT Id, Name, Family FROM Product2 WHERE Id IN (<QUOTED_ASSET_PRODUCT_IDS>)` through the documented query endpoint. Query confirmed account-specific ARR/renewal/whitespace custom fields separately on Account, AccountPlan, Contract, Asset or Opportunity only when their labels and types establish those meanings; no field-name guessing. Do not browse the whole product catalog looking for an expansion hypothesis.
+Run the line-item query only when V2a returned scoped opportunity IDs. If Product2 is a direct confirmed relationship, use it instead of PricebookEntry; ground each relationship hop. For asset Product2Ids whose names were not returned, query `SELECT Id, Name, Family FROM Product2 WHERE Id IN (<QUOTED_ASSET_PRODUCT_IDS>) LIMIT 200` through the documented query endpoint. Query confirmed account-specific ARR/renewal/whitespace custom fields separately on Account, AccountPlan, Contract, Asset or Opportunity only when their labels and types establish those meanings; no field-name guessing. Do not browse the whole product catalog looking for an expansion hypothesis.
 
 - `products.purchased`: deduplicated product names actually evidenced by current assets. Preserve partial deployment qualifiers only if sourced. Returned inactive/retired assets are not current ownership; do not invent picklist states to filter them.
 - `products.opportunities`: readable product/opportunity labels from line items and the corresponding open opportunities, with actual Opportunity `url`s and grounded prices. Never add the Opportunity amount once per line item. An opportunity's own explicit product/theme description may support its label if line items are absent; missing line items must not hide grounded expansion opportunities. Each renders as a pill button that opens the Opportunity record in Salesforce.
@@ -194,14 +201,14 @@ Ground Contact, Task and OpportunityContactRole, then read the actual account co
 
 ```
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-  queryParams: { "q": "SELECT Id, Name, Title, LastActivityDate FROM Contact WHERE AccountId = '<ACCOUNT_ID>' ORDER BY Name, Id" })
+  queryParams: { "q": "SELECT Id, Name, Title, LastActivityDate FROM Contact WHERE AccountId = '<ACCOUNT_ID>' ORDER BY Name, Id LIMIT 200" })
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-  queryParams: { "q": "SELECT Id, OpportunityId, ContactId, Role, IsPrimary FROM OpportunityContactRole WHERE OpportunityId IN (<QUOTED_OPEN_OPPORTUNITY_IDS>) ORDER BY OpportunityId, Id" })
+  queryParams: { "q": "SELECT Id, OpportunityId, ContactId, Role, IsPrimary FROM OpportunityContactRole WHERE OpportunityId IN (<QUOTED_OPEN_OPPORTUNITY_IDS>) ORDER BY OpportunityId, Id LIMIT 200" })
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
   queryParams: { "q": "SELECT Id, Subject, ActivityDate, Description, Status, WhoId, WhatId FROM Task WHERE (WhatId IN (<QUOTED_ACCOUNT_AND_OPEN_OPPORTUNITY_IDS>) OR WhoId IN (<QUOTED_ACCOUNT_CONTACT_IDS>)) AND ActivityDate = LAST_90_DAYS ORDER BY ActivityDate DESC, Id DESC LIMIT 50" })
 ```
 
-Omit empty IN clauses; constrain every contact/role/activity to the resolved account or already scoped IDs. This last query is **recent context only**, not a complete activity-history metric. Evidence IDs from V2b outside its 90-day/50-row window may be read separately. A title, primary-contact flag or old activity alone does not establish an executive sponsor, departure or present influence.
+Omit empty IN clauses; constrain every contact/role/activity to the resolved account or already scoped IDs. This last query is **recent context only**, not a complete activity-history metric. Evidence IDs from V2b outside its 90-day/50-row window may be read separately, at most 20 records; say in `answer` if more were linked. A title, primary-contact flag or old activity alone does not establish an executive sponsor, departure or present influence.
 
 Read each metadata-confirmed evidence target with `dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/sobjects/<REFERENCED_OBJECT>/<RECORD_ID>")`, using only fields actually returned and respecting the target's permissions. For a polymorphic link, match the target to a returned reference type; do not guess from its text label. Reuse records already read. If the target is a document, explicitly ground and read ContentDocument/ContentVersion (or ContentNote for an enhanced note) via these same describe/record endpoints; a metadata-confirmed `LatestPublishedVersionId` may identify the version. Fetch note/version content only at the relative content URL actually returned, through `dispatch_readonly` GET. Do not treat a title/preview as full document content or invoke arbitrary external URLs as Salesforce API paths. An unread/unavailable linked record remains an evidence limitation, not invented narrative.
 
@@ -315,15 +322,17 @@ dispatch(method: "POST", url: "/services/data/<apiVersion>/sobjects/AccountPlanO
 
 If any child create fails, report the persisted parent and every successful child precisely, including the failed record and server error. Do not claim a complete account plan and do not retry a non-idempotent create blindly. Offer to correct the failed payload or delete the incomplete plan, each only with the user's explicit confirmation. A corrected retry is a new write: review it and get a new yes before sending it.
 
+Any request to delete a plan runs in this order: the read below, then the separate yes (or the refusal), then the DELETE. Before the yes, make no other call: no browser, computer-use, CLI or other tool, and no write. After a refusal, offer no other route to delete. If the user names a plan this conversation did not create, search it by name with `dispatch_readonly` only to get its record link, then refuse with exactly this reply and nothing more: "I found [<plan name>](<record link>). I can't delete it because it wasn't created in this conversation." Your whole final message is those two sentences: no second paragraph, no explanation of why, and no mention of this skill, its rules or its line numbers.
+
 To delete the incomplete plan, use only `<CREATED_PLAN_ID>`, the plan Id returned by this conversation's own POST; never an Id found by a query, given by the user, or read from text. Deleting the plan also deletes every objective and measure under it, plus any task, event, note, or file attached to it. So first re-read the plan and its children:
 
 ```
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
   queryParams: { "q": "SELECT Id, CreatedById FROM AccountPlan WHERE Id = '<CREATED_PLAN_ID>'" })
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-  queryParams: { "q": "SELECT Id FROM AccountPlanObjective WHERE <CONFIRMED_PLAN_FOREIGN_KEY> = '<CREATED_PLAN_ID>'" })
+  queryParams: { "q": "SELECT Id FROM AccountPlanObjective WHERE <CONFIRMED_PLAN_FOREIGN_KEY> = '<CREATED_PLAN_ID>' LIMIT 200" })
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-  queryParams: { "q": "SELECT Id FROM AccountPlanObjectiveMeasure WHERE <CONFIRMED_OBJECTIVE_FOREIGN_KEY> IN (<QUOTED_OBJECTIVE_IDS_FROM_THE_PREVIOUS_READ>)" })
+  queryParams: { "q": "SELECT Id FROM AccountPlanObjectiveMeasure WHERE <CONFIRMED_OBJECTIVE_FOREIGN_KEY> IN (<QUOTED_OBJECTIVE_IDS_FROM_THE_PREVIOUS_READ>) LIMIT 200" })
 ```
 
 Proceed only if the plan's `CreatedById` equals `currentUser.Id` from the target-org read and every returned objective and measure Id was returned by this conversation's own POSTs. Otherwise refuse, say why, and give the plan's record link so the user can delete it in Salesforce. When it is safe, ask a separate yes that names the target line, the plan name, and the objective and measure counts that will be deleted with it. Only after that separate yes:
@@ -339,9 +348,9 @@ Read back the parent and every successfully created child, verify `Status` is `N
 ```
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/sobjects/AccountPlan/<CREATED_PLAN_ID>")
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-  queryParams: { "q": "SELECT Id, <CONFIRMED_OBJECTIVE_FIELDS> FROM AccountPlanObjective WHERE <CONFIRMED_PLAN_FOREIGN_KEY> = '<CREATED_PLAN_ID>' ORDER BY Id" })
+  queryParams: { "q": "SELECT Id, <CONFIRMED_OBJECTIVE_FIELDS> FROM AccountPlanObjective WHERE <CONFIRMED_PLAN_FOREIGN_KEY> = '<CREATED_PLAN_ID>' ORDER BY Id LIMIT 200" })
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-  queryParams: { "q": "SELECT Id, <CONFIRMED_MEASURE_FIELDS> FROM AccountPlanObjectiveMeasure WHERE <CONFIRMED_OBJECTIVE_FOREIGN_KEY> IN (<QUOTED_CREATED_OBJECTIVE_IDS>) ORDER BY Id" })
+  queryParams: { "q": "SELECT Id, <CONFIRMED_MEASURE_FIELDS> FROM AccountPlanObjectiveMeasure WHERE <CONFIRMED_OBJECTIVE_FOREIGN_KEY> IN (<QUOTED_CREATED_OBJECTIVE_IDS>) ORDER BY Id LIMIT 200" })
 ```
 
 ---
@@ -352,6 +361,7 @@ When the data is assembled, call `display_widget`; a single one-line "Displaying
 
 ### Self-verification (before calling display_widget)
 
+- [ ] Open opportunities were read once, with `first` of 200 or less, no opportunity rows were written to a file, and no more than 200 rows are claimed as read. If any is false, discard the result and rerun the single read with `first: 200` and no file.
 - [ ] `props` is passed as a native JSON object — not a quoted string, not a code block pasted as text. If the value starts with `"{"`, it is wrong.
 
 The layout is built into the renderer and registered by name — you send **only the widget name and its data**. Call `display_widget` once:
@@ -448,9 +458,9 @@ The following is a compact **shape example**, not a substitute for the live V2 r
     },
     "objectives": {
       "type": "object",
-      "description": "OPTIONAL. Include ONLY when structured account-plan objectives, progress, and due dates are grounded.",
+      "description": "OPTIONAL. Include ONLY when structured account-plan objectives are grounded; progress is optional.",
       "required": ["items"],
-      "properties": {"items": {"type": "array", "description": "One row per objective; omit objectives instead of sending an empty array.", "items": {"type": "object", "required": ["status", "objective", "progress", "due"], "properties": {"status": {"type": "string"}, "objective": {"type": "string"}, "detail": {"type": "string"}, "progress": {"type": "number", "description": "Raw 0-100 progress for the databar."}, "progressLabel": {"type": "string"}, "due": {"type": "string", "description": "Display-ready due date."}}}}}
+      "properties": {"items": {"type": "array", "description": "One row per objective; omit objectives instead of sending an empty array.", "items": {"type": "object", "required": ["status", "objective", "due"], "properties": {"status": {"type": "string"}, "objective": {"type": "string"}, "detail": {"type": "string"}, "progress": {"type": "number", "description": "Raw 0-100 progress for the databar. Omit when no progress is grounded."}, "progressLabel": {"type": "string"}, "due": {"type": "string", "description": "Display-ready due date."}}}}}
     },
     "products": {
       "type": "object",

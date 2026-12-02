@@ -8,7 +8,7 @@ description: "Rank an account list or full book into action tiers from Salesforc
 
 - **Execute silently between tool calls.** Do not output planning, progress, transition, waiting, or tool-result narration between calls. Execute tool calls silently and proceed directly to the next call. Parallelize independent tasks by batching tool calls into one turn whenever possible. Before the final output, speak only when the skill explicitly requires user input, approval, an exact notice, or material error/blocked reporting. Do not invent checkpoints.
 - **Keep the final output concise.** Return only the requested result or deliverable. Omit process recaps, tool-call details, redundant preambles or conclusions, and data already shown in a widget.
-- **⛔ WIDGET OUTPUT ONLY after data assembly.** Once all queries return, immediately call `display_widget` — at most a single one-line render-wait notice before it, and no summaries, transitions, or narration. If `display_widget` is unavailable or returns an error, produce the text fallback only. If it succeeds, that tool call is the final output: stop with no assistant text completion, even if a later section contains a fallback. The exceptions above do not apply after success.
+- **Widget-first output.** When this skill calls for a widget, complete the required reads and call `display_widget` once. After a successful tool result, always finish with one concise assistant sentence stating the grounded key takeaway. Do not repeat the widget's tables, metrics, or detailed content. If `display_widget` is unavailable or fails, use this skill's textual fallback and explain any material failure.
 - **Ground dynamic or custom relationship and field names before relying on them.** Fixed standard fields that this skill explicitly marks as requiring no grounding need no extra grounding call. On a name error, use the skill's documented grounding path when present; otherwise report the error instead of guessing or re-firing the same shape.
 - **Cite every value exactly as queried**; never fabricate; distinguish a blank value from a value that was not queried. Link each Salesforce record inline: `https://[instanceUrl]/lightning/r/[SObjectType]/[Id]/view`.
 - **Show human labels, never API/field literals.** In anything the user sees, print each field's grounded `label` (for example, "Deal Risk", not `Deal_Risk__c`) and record Names, never raw Ids or `__c` API names.
@@ -17,7 +17,7 @@ description: "Rank an account list or full book into action tiers from Salesforc
 - **Use plain language.** Choose terms any reader understands on first read, with no domain knowledge or cultural context required. Avoid jargon and colloquialisms, and make labels signal what follows. Test: would a reader unfamiliar with the idiom understand the term and know what content to expect? Use "No engagement", not "went dark" or "ghosted".
 - **Reproduce Salesforce terminology exactly.** Use the field labels, object names, and stage values the data returns; do not paraphrase them. Spell out acronyms on first use unless the term is an industry framework (for example, MEDDIC).
 - **Empty `MINE` scope → fail fast, then ask which scope.** If a `scope: MINE` read returns zero rows, **do not** widen to `scope: EVERYTHING` on your own. Stop, tell the user plainly that their own records (`scope: MINE`) came back empty, and ask which scope they want instead (for example, org-wide `EVERYTHING`, a named rep, or a named account) before re-running. Never invent records, and never silently fall back to org-wide.
-- **While following this skill, don't call `discover` or `describe`, and don't call any API or endpoint not written here. This file already has every query and widget reference you need. (Outside this skill, they're available as normal.)** Every Salesforce URL you need is in the skill. Don't guess REST paths: on a 404 or unknown-path error, fall back to a documented query in the skill, not to discovery. If you need a capability such as email, docs, Slack, calendar, or web research, use the other connector/MCP tools already available to you. Endpoint guessing and discovery add needless round-trips. Use only the skill-authorized `dispatch_readonly` and `dispatch` calls, directly with the queries given.
+- **While following this skill, don't call `discover` or `describe`, and don't call any API or endpoint not written here. This file already has every query and widget reference you need. (Outside this skill, they're available as normal.)** Every Salesforce URL you need is in the skill. Don't guess REST paths: on a 404 or unknown-path error, fall back to a documented query in the skill, not to discovery. If you need a capability such as email, docs, Slack, calendar, or web research, use the other connector/MCP tools already available to you. Endpoint guessing and discovery add needless round-trips. Use only the skill-authorized `dispatch_readonly` calls, directly with the queries given. This skill is read-only: never call `dispatch` (writes).
 <!-- /global-rules-bootstrap -->
 <!-- response-formatting -->
 ## Response formatting
@@ -49,29 +49,37 @@ dispatch_readonly(method: "GET", url: "/services/data/v65.0/graphql",
 
 The ICP (industries, size, titles, disqualifiers) is set in Step 3 by a fixed rule — never invent it.
 
-## 2. Read (fill from step 1, one dispatch)
+## 2. Read (account + opportunity queries)
 
 `%SCOPE%` = `scope: MINE` for "my accounts"; `where: { Name: { in: [\\\"Acme\\\", ...] } }` for a named list. (A report/list-view scope needs its own name→Id resolve first — outside the common path; ask for a name list instead if one isn't already resolved.)
 
 **Reference-field rule:** a confirmed scalar `__c` field → `Field__c { value }` (`displayValue` is null for Id fields here — don't rely on it). For a related record's name, span only the exact `relationshipName` from Step 1: `<relationshipName> { Name { value } }`. No usable `relationshipName` → take the `__c { value }` Id and move on; do not retry.
 
-Insert `<ACCOUNT_CUSTOM>` = confirmed scalar `__c { value }` fields relevant to fit/engagement; `<REL_BLOCKS>` = one block per confirmed relevant custom lookup. `Owner`/`Opportunities`/`Contacts` always work.
+Insert `<ACCOUNT_CUSTOM>` = confirmed scalar `__c { value }` fields relevant to fit/engagement; `<REL_BLOCKS>` = one block per confirmed relevant custom lookup. `Owner`/`Contacts` always work.
 
+**Account query (Step 2a):**
 ```
 dispatch_readonly(method: "GET", url: "/services/data/v65.0/graphql",
   queryParams: { "queryInput": "{\"query\":\"query { uiapi { query { Account(%SCOPE%, first: 200, orderBy: { Id: { order: ASC } }) { edges { node { Id Name { value } Industry { value } NumberOfEmployees { value } AnnualRevenue { value displayValue } Website { value } Type { value } LastActivityDate { value } <ACCOUNT_CUSTOM> Owner { Name { value } } <REL_BLOCKS> Tasks(where: { ActivityDate: { gte: { range: { last_n_days: 30 } } } }) { totalCount } Events(where: { ActivityDate: { gte: { range: { last_n_days: 30 } } } }) { totalCount } Contacts(first: 10) { edges { node { Id Title { value } } } } } } pageInfo { hasNextPage } totalCount } } } }\"}" })
 ```
 
-**Opportunity reads (HXL): root-level Opportunity queries, joined to Accounts by `AccountId`.** The Account query above has no Opportunity span. Send these two root-level queries in the same GraphQL operation (one dispatch):
+**Opportunity reads (Step 2b): root-level queries, scoped to Account IDs from Step 2a.** Build these queries AFTER Step 2a completes — extract the Account IDs from that result, then fire these two root-level queries in a single GraphQL operation in the same turn. **If the Account read returned zero rows, skip this read entirely.** **If the Account read capped at `first: 200` with `pageInfo.hasNextPage: true`, disclose in the output that the opportunity read is likewise limited to those 200 accounts.**
+
 ```
 dispatch_readonly(method: "GET", url: "/services/data/v65.0/graphql",
-  queryParams: { "queryInput": "{\"query\":\"query { uiapi { query { openOpportunities: Opportunity(where: { IsClosed: { eq: false } }, first: 200, orderBy: { CloseDate: { order: ASC } }) { edges { node { Id AccountId { value } Name { value } StageName { value } CloseDate { value } Amount { value } } } } closedWonOpportunities: Opportunity(where: { IsClosed: { eq: true }, IsWon: { eq: true }, CloseDate: { gte: { range: { last_n_days: 365 } } } }, first: 200, orderBy: { CloseDate: { order: DESC } }) { edges { node { Id AccountId { value } CloseDate { value } Amount { value } } } } } } }\"}" })
+  queryParams: { "queryInput": "{\"query\":\"query { uiapi { query { openOpportunities: Opportunity(where: { and: [{ IsClosed: { eq: false } }, { AccountId: { in: [%ACCOUNT_IDS%] } }] }, first: 2000, orderBy: { CloseDate: { order: ASC } }) { edges { node { Id AccountId { value } Name { value } StageName { value } CloseDate { value } Amount { value } } } pageInfo { hasNextPage } totalCount } closedWonOpportunities: Opportunity(where: { and: [{ IsClosed: { eq: true } }, { IsWon: { eq: true } }, { CloseDate: { gte: { range: { last_n_days: 365 } } } }, { AccountId: { in: [%ACCOUNT_IDS%] } }] }, first: 2000, orderBy: { CloseDate: { order: DESC } }) { edges { node { Id AccountId { value } CloseDate { value } Amount { value } } } pageInfo { hasNextPage } totalCount } } } }\"}" })
 ```
+
+**Opportunity read details:**
+- `%ACCOUNT_IDS%` = comma-separated quoted IDs from Step 2a's Account read, **escaped within the JSON string** (e.g., `\"001xx0001\", \"001xx0002\"`). Never send an empty list `in: []`.
+- **Result cap:** `first: 2000` is a limit on the entire query result set. 200 accounts can hold more than 2000 open or closed-won opportunities combined, so the read can be incomplete even with this limit.
+- **If either `pageInfo.hasNextPage` is true** in either Opportunity read, the results are truncated. Disclose in Step 5: "⚠️ Opportunity read capped at 2000 results — Open Amount, Closed Won Amount, and the 'open opportunity exists' signal are **partial and incomplete**. Tier inputs are based on incomplete data." Do NOT tier silently with partial data.
 - Join each Opportunity to its Account on `AccountId.value == Account.Id`. Do not read Opportunities through the Account relationship.
-- **Open Amount** = sum of `Amount.value` for the Account's open Opportunities.
-- **Closed Won Amount** = sum of `Amount.value` for the Account's closed-won Opportunities in the last 12 months.
-- Step 4's "Open opportunity exists" = at least one open Opportunity joined to the Account.
+- **Open Amount** = sum of `Amount.value` for the Account's open Opportunities (or $0 if truncated).
+- **Closed Won Amount** = sum of `Amount.value` for the Account's closed-won Opportunities in the last 12 months (or $0 if truncated).
+- Step 4's "Open opportunity exists" = at least one open Opportunity joined to the Account (or false if truncated).
 - Empty `Account` `edges` → for `scope: MINE`, follow the empty-`MINE` rule; for a named list, confirm the account names.
+
 
 **Bounds.** `Account(first: 200)` is the whole book up to 200 accounts. `pageInfo.hasNextPage: true` → the book is larger (`totalCount` accounts): tier the 200 you have and disclose the partial book (Step 5) — never call them the whole book. `Contacts(first: 10)` is a bounded sample per account — enough for the 3+ contacts signal; a full 10 with no target title scores the persona check `maybe`, not `none`.
 
@@ -150,7 +158,8 @@ Assign each account to **Tier A** (active pursuit), **Tier B** (nurture), or **T
 
 
 **Disclosures** — carry each that applies into the output (the widget `subtitle`; in the text fallback, a line under the heading):
-- Partial book (`hasNextPage: true`): "first 200 of [totalCount] accounts — narrow the scope to tier the rest". The widget `title` and the text heading also count "200 of [totalCount]", never just 200.
+- Partial book (`hasNextPage: true` on Accounts): "first 200 of [totalCount] accounts — narrow the scope to tier the rest". The widget `title` and the text heading also count "200 of [totalCount]", never just 200.
+- Opportunity cap (`pageInfo.hasNextPage: true` on either Opportunity read): "Opportunity read capped — not every opportunity is included. For a full analysis, narrow the account scope."
 - Standard-field fallback: "custom fit fields unavailable — scored on standard fields".
 - Derived ICP: "ICP derived from your [N] accounts with open deals: [industries], [min–max] employees". Omit when the user stated the ICP.
 
@@ -464,6 +473,8 @@ Rules:
 
 
 ## 7. Text fallback — DO NOT USE IF `display_widget` SUCCEEDED
+
+This restriction applies to the full report below, not the short final takeaway required after a successful widget call.
 
 ```
 # Account Tiering - [N] accounts
