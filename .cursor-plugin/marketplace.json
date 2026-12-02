@@ -6,28 +6,28 @@
   },
   "metadata": {
     "description": "Salesforce plugins for Grok Bot and Cursor, grounded on your org through the Headless 360 MCP server.",
-    "version": "1.0.0-beta.3.15",
+    "version": "1.0.0-beta.4.0",
     "pluginRoot": "plugins"
   },
   "plugins": [
     {
-      "name": "salesforce-for-sales",
-      "source": "salesforce-for-sales",
+      "name": "salesforce-headless-360",
+      "source": "salesforce-headless-360",
       "description": "The full Salesforce sales suite for Grok Bot and Cursor — pipeline, deals, accounts, prospecting, and daily productivity — grounded live on your org's schema through the Headless 360 MCP server."
     },
     {
-      "name": "salesforce-for-sales-blitz",
-      "source": "salesforce-for-sales-blitz",
+      "name": "salesforce-headless-360-blitz",
+      "source": "salesforce-headless-360-blitz",
       "description": "The full Salesforce sales suite for Grok Bot and Cursor — pipeline, deals, accounts, prospecting, and daily productivity — grounded live on your org's schema through the Headless 360 MCP server."
     },
     {
-      "name": "salesforce-for-sales-perf",
-      "source": "salesforce-for-sales-perf",
+      "name": "salesforce-headless-360-perf",
+      "source": "salesforce-headless-360-perf",
       "description": "The full Salesforce sales suite for Grok Bot and Cursor — pipeline, deals, accounts, prospecting, and daily productivity — grounded live on your org's schema through the Headless 360 MCP server."
     },
     {
-      "name": "salesforce-for-sales-selfserve",
-      "source": "salesforce-for-sales-selfserve",
+      "name": "salesforce-headless-360-selfserve",
+      "source": "salesforce-headless-360-selfserve",
       "description": "The full Salesforce sales suite for Grok Bot and Cursor — pipeline, deals, accounts, prospecting, and daily productivity — grounded live on your org's schema through the Headless 360 MCP server."
     }
   ]
