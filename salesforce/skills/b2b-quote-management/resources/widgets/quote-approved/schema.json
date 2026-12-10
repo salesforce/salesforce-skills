@@ -1,0 +1,112 @@
+{
+  "type": "object",
+  "title": "Quote approved",
+  "description": "Use after step 14v, only when Quote.Status moved to Approved. Format every shown value as a ready-to-display string; numbers only where a key says number. Omit a key marked optional when there is no value: its block is then not shown. Never send empty strings or placeholders.",
+  "sfdc_cms:typeClass": "sfdc_cms__block",
+  "properties": {
+    "attributes": {
+      "lightning:type": "lightning__objectType",
+      "additionalProperties": false,
+      "required": [
+        "quoteNumber",
+        "accountName",
+        "stageItems",
+        "kpi1Label",
+        "kpi1Value",
+        "kpi2Label",
+        "kpi2Value",
+        "kpi3Label",
+        "kpi3Value",
+        "quoteId"
+      ],
+      "properties": {
+        "quoteNumber": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Quote number",
+          "description": "Quote.QuoteNumber."
+        },
+        "accountName": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Buyer account",
+          "description": "Buyer account of the quote, shortened past 40 characters."
+        },
+        "stageItems": {
+          "lightning:type": "lightning__arrayType",
+          "type": "array",
+          "description": "The approval path with every stage `completed` (same stage names as the quote detail card).",
+          "minItems": 1,
+          "items": {
+            "lightning:type": "lightning__objectType",
+            "type": "object",
+            "description": "One approval stage.",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "state"
+            ],
+            "properties": {
+              "name": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "Stage name (`Draft`, the org review label, `Approved`, `Presented`, …)."
+              },
+              "state": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "`completed`, `current` or `target`.",
+                "enum": [
+                  "completed",
+                  "current",
+                  "target"
+                ]
+              },
+              "detail": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "Optional one-line note under the stage (`Waiting on buyer`, `Declined by merchant`). Omit when none."
+              }
+            }
+          }
+        },
+        "kpi1Label": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "description": "First KPI label, Title Case."
+        },
+        "kpi1Value": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "description": "Quote.GrandTotal from the 14v re-read, currency with cents."
+        },
+        "kpi2Label": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "description": "Second KPI label, Title Case."
+        },
+        "kpi2Value": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "description": "'<LineItemCount>' plus ', <N> free' when any line has Discount = 100."
+        },
+        "kpi3Label": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "description": "Third KPI label, Title Case."
+        },
+        "kpi3Value": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "description": "'<LastModifiedBy first name> · <today or Mon D>'."
+        },
+        "quoteId": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Quote Id",
+          "description": "Quote.Id, shown in the footer."
+        }
+      }
+    }
+  }
+}

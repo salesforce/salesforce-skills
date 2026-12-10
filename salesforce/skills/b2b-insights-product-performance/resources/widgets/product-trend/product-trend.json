@@ -1,0 +1,496 @@
+{
+  "type": "mosaic",
+  "definition": "tile/widget",
+  "children": [
+    {
+      "definition": "tile/column",
+      "attributes": {
+        "gap": "xs"
+      },
+      "children": [
+        {
+          "definition": "tile/text",
+          "attributes": {
+            "text": "{!$data.title}",
+            "variant": "h3"
+          }
+        },
+        {
+          "definition": "tile/text",
+          "attributes": {
+            "text": "{!$data.subtitle}",
+            "variant": "caption",
+            "color": "muted"
+          }
+        }
+      ]
+    },
+    {
+      "definition": "tile/text",
+      "attributes": {
+        "text": "Sales",
+        "variant": "eyebrow",
+        "color": "muted"
+      }
+    },
+    {
+      "definition": "tile/row",
+      "attributes": {
+        "gap": "md",
+        "isWrapped": true,
+        "justify": "between"
+      },
+      "children": [
+        {
+          "definition": "fragment",
+          "meta": {
+            "if": "{!NOT(ISBLANK($data.units))}"
+          },
+          "children": [
+            {
+              "definition": "tile/column",
+              "attributes": {
+                "gap": "xs",
+                "width": "auto"
+              },
+              "children": [
+                {
+                  "definition": "tile/text",
+                  "attributes": {
+                    "text": "{!\"Units, \" & $data.lastLabel}",
+                    "variant": "caption",
+                    "color": "muted"
+                  }
+                },
+                {
+                  "definition": "tile/text",
+                  "attributes": {
+                    "text": "{!$data.units.last}",
+                    "variant": "h1"
+                  }
+                },
+                {
+                  "definition": "tile/text",
+                  "attributes": {
+                    "text": "{!$data.units.pace}",
+                    "variant": "caption",
+                    "color": "muted"
+                  }
+                }
+              ]
+            },
+            {
+              "definition": "tile/column",
+              "attributes": {
+                "gap": "xs",
+                "width": "auto"
+              },
+              "children": [
+                {
+                  "definition": "tile/text",
+                  "attributes": {
+                    "text": "{!\"Units, \" & $data.firstLabel}",
+                    "variant": "caption",
+                    "color": "muted"
+                  }
+                },
+                {
+                  "definition": "tile/text",
+                  "attributes": {
+                    "text": "{!$data.units.first}",
+                    "variant": "h1"
+                  }
+                },
+                {
+                  "definition": "tile/text",
+                  "attributes": {
+                    "text": "{!$data.units.change}",
+                    "variant": "caption",
+                    "color": "muted"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "definition": "tile/column",
+          "attributes": {
+            "gap": "xs",
+            "width": "auto"
+          },
+          "children": [
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.period & \" revenue\"}",
+                "variant": "caption",
+                "color": "muted"
+              }
+            },
+            {
+              "definition": "tile/row",
+              "attributes": {
+                "gap": "sm",
+                "align": "center",
+                "isWrapped": false
+              },
+              "children": [
+                {
+                  "definition": "tile/text",
+                  "attributes": {
+                    "text": "{!$data.sales.total}",
+                    "variant": "h1"
+                  }
+                },
+                {
+                  "definition": "tile/badge",
+                  "attributes": {
+                    "label": "{!$data.sales.change}",
+                    "variant": "{!$data.sales.changeVariant}"
+                  }
+                }
+              ]
+            },
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!\"vs. \" & $data.sales.prior}",
+                "variant": "caption",
+                "color": "muted"
+              }
+            }
+          ]
+        },
+        {
+          "definition": "tile/column",
+          "attributes": {
+            "gap": "xs",
+            "width": "auto"
+          },
+          "children": [
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "Price",
+                "variant": "caption",
+                "color": "muted"
+              }
+            },
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.price}",
+                "variant": "h1"
+              }
+            },
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!IF(ISBLANK($data.priceNote), \"average unit price\", $data.priceNote)}",
+                "variant": "caption",
+                "color": "muted"
+              }
+            }
+          ],
+          "meta": {
+            "if": "{!NOT(ISBLANK($data.price))}"
+          }
+        }
+      ]
+    },
+    {
+      "definition": "tile/column",
+      "attributes": {
+        "gap": "sm"
+      },
+      "children": [
+        {
+          "definition": "tile/column",
+          "attributes": {
+            "gap": "xs"
+          },
+          "children": [
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.chart.heading}",
+                "variant": "h4"
+              }
+            },
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.chart.summary}",
+                "variant": "caption",
+                "color": "muted"
+              },
+              "meta": {
+                "if": "{!NOT(ISBLANK($data.chart.summary))}"
+              }
+            }
+          ]
+        },
+        {
+          "definition": "tile/tabSet",
+          "attributes": {
+            "variant": "line",
+            "defaultValue": "{!IF(ISBLANK($data.units), \"revenue\", \"units\")}"
+          },
+          "children": [
+            {
+              "definition": "tile/tab",
+              "attributes": {
+                "title": "Units",
+                "value": "units"
+              },
+              "meta": {
+                "if": "{!NOT(ISBLANK($data.units))}"
+              },
+              "children": [
+                {
+                  "definition": "tile/chart",
+                  "attributes": {
+                    "chartType": "line",
+                    "caption": "{!$data.units.caption}",
+                    "categories": "{!$data.periods}",
+                    "series": "{!$data.units.series}",
+                    "valueFormat": "number",
+                    "showLegend": false,
+                    "size": "md"
+                  }
+                }
+              ]
+            },
+            {
+              "definition": "tile/tab",
+              "attributes": {
+                "title": "Revenue",
+                "value": "revenue"
+              },
+              "children": [
+                {
+                  "definition": "tile/chart",
+                  "attributes": {
+                    "chartType": "line",
+                    "caption": "{!$data.chart.salesCaption}",
+                    "categories": "{!$data.periods}",
+                    "series": "{!$data.chart.salesSeries}",
+                    "valueFormat": "currencyCompact",
+                    "showLegend": false,
+                    "size": "md"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "definition": "fragment",
+      "meta": {
+        "if": "{!NOT(ISBLANK($data.segments))}"
+      },
+      "children": [
+        {
+          "definition": "tile/text",
+          "attributes": {
+            "text": "Who's buying it",
+            "variant": "eyebrow",
+            "color": "muted"
+          }
+        },
+        {
+          "definition": "tile/column",
+          "attributes": {
+            "gap": "xs"
+          },
+          "children": [
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.period & \" revenue by segment\"}",
+                "variant": "h4"
+              }
+            }
+          ]
+        },
+        {
+          "definition": "tile/column",
+          "attributes": {
+            "gap": "sm"
+          },
+          "children": [
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.segments.caption}",
+                "variant": "caption",
+                "color": "muted"
+              }
+            },
+            {
+              "definition": "tile/meter",
+              "attributes": {
+                "value": 0,
+                "min": 0,
+                "max": "{!$data.segments.max}",
+                "bands": "{!$data.segments.bands}",
+                "valueLabel": "{!$data.segments.caption}",
+                "showValue": false,
+                "size": "lg"
+              }
+            },
+            {
+              "definition": "tile/row",
+              "attributes": {
+                "gap": "lg",
+                "align": "start",
+                "justify": "between",
+                "isWrapped": true
+              },
+              "children": [
+                {
+                  "definition": "tile/column",
+                  "attributes": {
+                    "width": "auto",
+                    "gap": "xs"
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/row",
+                      "attributes": {
+                        "gap": "xs",
+                        "align": "start",
+                        "isWrapped": false
+                      },
+                      "children": [
+                        {
+                          "definition": "tile/text",
+                          "attributes": {
+                            "text": "●",
+                            "color": "{!$seg.color}",
+                            "variant": "body"
+                          }
+                        },
+                        {
+                          "definition": "tile/text",
+                          "attributes": {
+                            "text": "{!$seg.name}",
+                            "variant": "body"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$seg.sales}",
+                        "variant": "body",
+                        "weight": "bold"
+                      }
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$seg.change}",
+                        "variant": "caption",
+                        "color": "muted"
+                      }
+                    }
+                  ],
+                  "meta": {
+                    "forEach": "{!$data.segments.legend}",
+                    "forItem": "$seg",
+                    "forIndex": "$si"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "definition": "fragment",
+      "meta": {
+        "if": "{!LEN($data.status) > 0}"
+      },
+      "children": [
+        {
+          "definition": "tile/text",
+          "attributes": {
+            "text": "Product status",
+            "variant": "eyebrow",
+            "color": "muted"
+          }
+        },
+        {
+          "definition": "tile/datagrid",
+          "attributes": {
+            "appearance": "plain",
+            "caption": "Product status",
+            "size": "sm",
+            "isHeaderless": true,
+            "verticalAlign": "top",
+            "columns": [
+              {
+                "key": "label",
+                "header": "Detail",
+                "sortable": false,
+                "width": "28%",
+                "textStyle": {
+                  "color": "muted"
+                }
+              },
+              {
+                "key": "value",
+                "header": "Value",
+                "sortable": false,
+                "cellParts": {
+                  "sub": "sub"
+                }
+              }
+            ],
+            "rows": "{!$data.status}"
+          }
+        }
+      ]
+    },
+    {
+      "definition": "tile/container",
+      "attributes": {
+        "variant": "footer"
+      },
+      "children": [
+        {
+          "definition": "tile/row",
+          "attributes": {
+            "gap": "xs",
+            "isWrapped": false,
+            "align": "center"
+          },
+          "children": [
+            {
+              "definition": "tile/icon",
+              "attributes": {
+                "name": "salesforce",
+                "size": "sm",
+                "alt": ""
+              }
+            },
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "Salesforce",
+                "variant": "caption",
+                "color": "muted"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

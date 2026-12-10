@@ -1,0 +1,187 @@
+{
+  "type": "object",
+  "title": "Account profile",
+  "description": "Use for one account's profile (AH-8). The AH-8 account profile: the revenue, last order and login tiles, the three-quarter sales chart and the contact login rows. Text is ready to display. Never send empty strings or placeholders.",
+  "sfdc_cms:typeClass": "sfdc_cms__block",
+  "properties": {
+    "attributes": {
+      "lightning:type": "lightning__objectType",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "subtitle",
+        "revenueLabel",
+        "revenueValue",
+        "lastOrderValue",
+        "lastOrderDetail",
+        "loginValue",
+        "loginDetail",
+        "quarters",
+        "salesCaption",
+        "salesSeries"
+      ],
+      "properties": {
+        "title": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Title",
+          "description": "The account name."
+        },
+        "subtitle": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Subtitle",
+          "description": "`<Store> · <Customer type> · ordering since <year of the first order>`, customer type capitalized (`Repeat customer`, `New customer`)."
+        },
+        "revenueLabel": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Revenue label",
+          "description": "`<Q> Revenue` for the running quarter, `<Q>` its quarter without the year (`Q3 Revenue`)."
+        },
+        "revenueValue": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Revenue value",
+          "description": "The running quarter's gross product sales so far, compact (`$12K`), or `Unavailable` when its amounts are incomplete."
+        },
+        "revenueChange": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Revenue change",
+          "description": "The revenue sentence's Change % as a whole number with an arrow (`↓ 38%`, `↑ 12%`, `0%`), or `No baseline` when the prior quarter's same days had no sales. The key is omitted when the change is not shown."
+        },
+        "revenueChangeVariant": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Revenue change variant",
+          "enum": [
+            "error",
+            "success",
+            "secondary"
+          ],
+          "description": "`error` for a fall, `success` for a rise, `secondary` for `0%` or `No baseline`. Omitted with revenueChange."
+        },
+        "revenueDetail": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Revenue detail",
+          "description": "`vs. same <N> days of <prior Q>`, `<prior Q>` without the year. Omitted when the change is not shown."
+        },
+        "lastOrderValue": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Last order value",
+          "description": "The summary's days from the last order to the as-of date, `<d> days` (`1 day`, `0 days` on the as-of date)."
+        },
+        "lastOrderDetail": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Last order detail",
+          "description": "The last order date as `<Mon d>`."
+        },
+        "loginValue": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Login value",
+          "description": "The login sentence's days before today, `<d> days`; `—` for every other login state."
+        },
+        "loginDetail": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Login detail",
+          "description": "`<Contact> · <Mon d>` from the login sentence; otherwise `Never logged in` when every row is null, `No visible contacts` with zero rows, `Couldn't be read` when Unavailable."
+        },
+        "quarters": {
+          "lightning:type": "lightning__arrayType",
+          "type": "array",
+          "title": "Quarters",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "lightning:type": "lightning__textType",
+            "type": "string"
+          },
+          "description": "The three table quarters' short labels, oldest first (`Q1 2026`)."
+        },
+        "salesCaption": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Sales caption",
+          "description": "`<Account> gross product sales by quarter (<ISO>)`, then `: ` and each quarter as `<short label> <compact total>` joined by `, `; the running quarter's total is its sales so far and, with a projection series, `, ~<compact projection> at the current pace`."
+        },
+        "salesSeries": {
+          "lightning:type": "lightning__arrayType",
+          "type": "array",
+          "title": "Sales series",
+          "minItems": 1,
+          "maxItems": 2,
+          "description": "Unrounded gross product sales per table quarter as series `Revenue`, 0 for a quarter with no orders. Only when AH-8 has the shared projection clause, add a second series `Projected, rest of <quarter>`, `<quarter>` the running quarter's short label, that is null for the first two quarters and the projection minus the running quarter's sales for the last.",
+          "items": {
+            "lightning:type": "lightning__objectType",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "data"
+            ],
+            "properties": {
+              "name": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "Name",
+                "description": "Series name shown in the chart legend."
+              },
+              "data": {
+                "lightning:type": "lightning__arrayType",
+                "type": "array",
+                "title": "Data",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "lightning:type": "lightning__numberType",
+                  "type": [
+                    "number",
+                    "null"
+                  ]
+                },
+                "description": "One unrounded value per bucket, oldest first."
+              }
+            }
+          }
+        },
+        "contacts": {
+          "lightning:type": "lightning__arrayType",
+          "type": "array",
+          "title": "Contacts",
+          "minItems": 1,
+          "maxItems": 5,
+          "description": "The contact login read's first five rows in its order, one per active buyer contact. The key is omitted with zero rows or when the read is Unavailable.",
+          "items": {
+            "lightning:type": "lightning__objectType",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "login"
+            ],
+            "properties": {
+              "name": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "Name",
+                "description": "The contact's name."
+              },
+              "login": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "Login",
+                "description": "`<Mon d> · <d> days ago` (`1 day ago`, `today`), or `Never logged in`."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

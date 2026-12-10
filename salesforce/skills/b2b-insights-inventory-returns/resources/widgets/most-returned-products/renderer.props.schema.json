@@ -1,0 +1,64 @@
+{
+  "$comment": "Props for the IR-5 most-returned products widget (most-returned-products.renderer.json). The widget shows the IR-5 products in the table's row order as horizontal bars of returned quantity under a short title and a store and period subtitle; the bars stand in for the table. Rank, return lines and the recorded return amount are left out of the widget. The widget has no Note.",
+  "props": {
+    "title": {
+      "description": "Short widget title, `Most returned products`.",
+      "type": "string",
+      "example": "Most returned products"
+    },
+    "subtitle": {
+      "description": "The store name and the period, joined by ` · `.",
+      "type": "string",
+      "example": "Alpine B2B · Q2 2026"
+    },
+    "products": {
+      "description": "Product names in the IR-5 table's row order, one bar per product.",
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "example": [
+        "Travel Mug (Teal)",
+        "Pour-Over Set",
+        "Milk Frother Pro",
+        "Standard Filter (6-pack)",
+        "Testa Rossa Coffee Machine"
+      ]
+    },
+    "quantityCaption": {
+      "description": "One sentence naming the plotted measure, then, when IR-5 has more products than it shows, `<k> more products had returns in this period but aren't shown here.`",
+      "type": "string",
+      "example": "Returned quantity by product, highest first."
+    },
+    "quantitySeries": {
+      "description": "Returned quantity per product, in row order, as one series `Returned quantity`.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          }
+        }
+      },
+      "example": [
+        {
+          "name": "Returned quantity",
+          "data": [
+            23,
+            12,
+            9,
+            6,
+            4
+          ]
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,293 @@
+{
+  "type": "mosaic",
+  "definition": "tile/widget",
+  "children": [
+    {
+      "definition": "tile/column",
+      "attributes": {
+        "gap": "xs"
+      },
+      "children": [
+        {
+          "definition": "tile/text",
+          "attributes": {
+            "text": "{!$data.title}",
+            "variant": "h3"
+          }
+        },
+        {
+          "definition": "tile/text",
+          "attributes": {
+            "text": "{!$data.subtitle}",
+            "variant": "caption",
+            "color": "muted"
+          },
+          "meta": {
+            "if": "{!NOT(ISBLANK($data.subtitle))}"
+          }
+        }
+      ]
+    },
+    {
+      "definition": "tile/container",
+      "attributes": {
+        "variant": "panel"
+      },
+      "children": [
+        {
+          "definition": "tile/row",
+          "attributes": {
+            "gap": "md",
+            "align": "center",
+            "justify": "between",
+            "isWrapped": false
+          },
+          "children": [
+            {
+              "definition": "tile/row",
+              "attributes": {
+                "gap": "md",
+                "align": "center",
+                "isWrapped": false
+              },
+              "children": [
+                {
+                  "definition": "tile/avatar",
+                  "attributes": {
+                    "initials": "1",
+                    "size": "sm",
+                    "shape": "circle"
+                  }
+                },
+                {
+                  "definition": "tile/column",
+                  "attributes": {
+                    "gap": "sm"
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/row",
+                      "attributes": {
+                        "gap": "sm",
+                        "align": "center"
+                      },
+                      "children": [
+                        {
+                          "definition": "tile/text",
+                          "attributes": {
+                            "text": "Go ahead with a fresh cart",
+                            "variant": "body",
+                            "weight": "semibold"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "Start a new active cart; the current one moves to Secondary",
+                        "variant": "caption",
+                        "color": "muted"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "definition": "tile/button",
+              "attributes": {
+                "label": "Select",
+                "variant": "secondary",
+                "actions": {
+                  "click": [
+                    {
+                      "definition": "action/sendMessage",
+                      "attributes": {
+                        "content": "Start a new active cart and flip the existing cart to Secondary"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "definition": "tile/container",
+      "attributes": {
+        "variant": "panel"
+      },
+      "children": [
+        {
+          "definition": "tile/row",
+          "attributes": {
+            "gap": "md",
+            "align": "center",
+            "justify": "between",
+            "isWrapped": false
+          },
+          "children": [
+            {
+              "definition": "tile/row",
+              "attributes": {
+                "gap": "md",
+                "align": "center",
+                "isWrapped": false
+              },
+              "children": [
+                {
+                  "definition": "tile/avatar",
+                  "attributes": {
+                    "initials": "2",
+                    "size": "sm",
+                    "shape": "circle"
+                  }
+                },
+                {
+                  "definition": "tile/column",
+                  "attributes": {
+                    "gap": "sm"
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/row",
+                      "attributes": {
+                        "gap": "sm",
+                        "align": "center"
+                      },
+                      "children": [
+                        {
+                          "definition": "tile/text",
+                          "attributes": {
+                            "text": "Keep the existing cart",
+                            "variant": "body",
+                            "weight": "semibold"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$data.keepDetail}",
+                        "variant": "caption",
+                        "color": "muted"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "definition": "tile/button",
+              "attributes": {
+                "label": "Select",
+                "variant": "secondary",
+                "actions": {
+                  "click": [
+                    {
+                      "definition": "action/sendMessage",
+                      "attributes": {
+                        "content": "Keep adding items to the existing active cart"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "definition": "tile/container",
+      "attributes": {
+        "variant": "panel"
+      },
+      "children": [
+        {
+          "definition": "tile/row",
+          "attributes": {
+            "gap": "md",
+            "align": "center",
+            "justify": "between",
+            "isWrapped": false
+          },
+          "children": [
+            {
+              "definition": "tile/row",
+              "attributes": {
+                "gap": "md",
+                "align": "center",
+                "isWrapped": false
+              },
+              "children": [
+                {
+                  "definition": "tile/avatar",
+                  "attributes": {
+                    "initials": "3",
+                    "size": "sm",
+                    "shape": "circle"
+                  }
+                },
+                {
+                  "definition": "tile/column",
+                  "attributes": {
+                    "gap": "sm"
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/row",
+                      "attributes": {
+                        "gap": "sm",
+                        "align": "center"
+                      },
+                      "children": [
+                        {
+                          "definition": "tile/text",
+                          "attributes": {
+                            "text": "Open a secondary cart",
+                            "variant": "body",
+                            "weight": "semibold"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "Build a parallel cart; the active cart stays as it is",
+                        "variant": "caption",
+                        "color": "muted"
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "definition": "tile/button",
+              "attributes": {
+                "label": "Select",
+                "variant": "secondary",
+                "actions": {
+                  "click": [
+                    {
+                      "definition": "action/sendMessage",
+                      "attributes": {
+                        "content": "Create a new secondary cart in parallel to the existing active cart"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

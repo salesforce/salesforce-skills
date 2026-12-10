@@ -1,12 +1,13 @@
 {
   "name": "Salesforce",
+  "description": "Salesforce skills for Sales, Revenue, Marketing, and B2B Commerce in Claude.",
   "owner": {
     "name": "Salesforce, Inc."
   },
   "plugins": [
     {
-      "name": "salesforce-for-sales",
-      "source": "./salesforce-for-sales"
+      "name": "salesforce",
+      "source": "./salesforce"
     }
   ]
 }

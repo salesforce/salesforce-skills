@@ -1,17 +1,12 @@
-# Knowledge Work Plugins
+# Salesforce Plugin Marketplace for Claude
 
-Salesforce plugins that turn Claude into a Salesforce specialist for your role, team, and company. Built for [Claude Cowork](https://claude.com/product/cowork).
+The [Salesforce plugin for Claude](./salesforce/) is generally available in version 1.0.1. It brings Salesforce data and workflows into [Claude Cowork](https://claude.com/product/cowork).
 
-## Why Plugins
+| Product | What you can do |
+| --- | --- |
+| [Sales Cloud](https://www.salesforce.com/sales/) | Prepare for calls, review pipelines, and draft follow-ups. |
+| [Revenue Cloud](https://www.salesforce.com/sales/revenue-cloud/) | Manage quotes, orders, approvals, and assets. |
+| [Marketing Cloud](https://www.salesforce.com/marketing/) | Plan campaigns, build segments, and draft content. |
+| [B2B Commerce](https://www.salesforce.com/commerce/b2b-ecommerce/) | Review store performance and manage buyer carts, orders, and quotes. |
 
-Cowork lets you set the goal and Claude delivers finished, professional work. Plugins let you go further: tell Claude how you like work done, which tools and data to pull from, how to handle critical workflows, and what slash commands to expose — so your team gets better and more consistent outcomes.
-
-Each plugin bundles the skills for a specific job function. Out of the box, they give Claude a strong starting point for helping anyone in that role. 
-
-## Plugin Marketplace
-
-We're open-sourcing 1 plugins built and inspired by our own work:
-
-| Plugin | How it helps | Connectors |
-|--------|-------------|------------|
-| **[salesforce-for-sales](./salesforce-for-sales)** | AI-assisted sales workflows for reps and leaders. Account research, call prep and follow-up, pipeline review, forecast and slip-scenario math, lead triage, outreach drafting, and guided approval-gated Salesforce updates - built on Salesforce, Google Drive, and Slack. | Slack, Google Calander, GMail, Salesforce H360 connector |
+See [About Claudeforce](https://help.salesforce.com/s/articleView?id=platform.what_is_claudeforce.htm&type=5) and [Set Up Salesforce in Claude](https://help.salesforce.com/s/articleView?id=platform.set_up_salesforce_in_claude.htm&type=5) in Salesforce Help.
