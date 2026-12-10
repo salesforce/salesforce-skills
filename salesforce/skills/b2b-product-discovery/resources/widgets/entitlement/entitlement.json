@@ -1,0 +1,262 @@
+{
+  "type": "mosaic",
+  "definition": "tile/widget",
+  "children": [
+    {
+      "definition": "tile/column",
+      "attributes": {
+        "gap": "xs"
+      },
+      "children": [
+        {
+          "definition": "tile/text",
+          "attributes": {
+            "text": "{!$data.title}",
+            "variant": "h3"
+          }
+        },
+        {
+          "definition": "tile/text",
+          "attributes": {
+            "text": "{!$data.subtitle}",
+            "variant": "caption",
+            "color": "muted"
+          }
+        }
+      ]
+    },
+    {
+      "definition": "tile/container",
+      "children": [
+        {
+          "definition": "tile/column",
+          "attributes": {
+            "gap": "md"
+          },
+          "children": [
+            {
+              "definition": "fragment",
+              "meta": {
+                "forEach": "{!$data.products}",
+                "forItem": "$p",
+                "forIndex": "$pi"
+              },
+              "children": [
+                {
+                  "definition": "tile/separator",
+                  "meta": {
+                    "if": "{!$pi > 0}"
+                  }
+                },
+                {
+                  "definition": "tile/row",
+                  "attributes": {
+                    "gap": "md",
+                    "align": "center",
+                    "isWrapped": false
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/column",
+                      "attributes": {
+                        "gap": "sm",
+                        "width": "stretch"
+                      },
+                      "children": [
+                        {
+                          "definition": "tile/text",
+                          "attributes": {
+                            "text": "{!$p.name}",
+                            "variant": "body",
+                            "weight": "semibold"
+                          }
+                        },
+                        {
+                          "definition": "tile/text",
+                          "attributes": {
+                            "text": "{!$p.detail}",
+                            "variant": "caption",
+                            "color": "muted"
+                          },
+                          "meta": {
+                            "if": "{!NOT(ISBLANK($p.detail))}"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "definition": "tile/column",
+                      "attributes": {
+                        "gap": "sm"
+                      },
+                      "children": [
+                        {
+                          "definition": "tile/text",
+                          "attributes": {
+                            "text": "{!$p.price}",
+                            "variant": "body",
+                            "weight": "semibold"
+                          },
+                          "meta": {
+                            "if": "{!NOT(ISBLANK($p.price))}"
+                          }
+                        },
+                        {
+                          "definition": "tile/text",
+                          "attributes": {
+                            "text": "{!$p.listPrice}",
+                            "variant": "caption",
+                            "color": "muted",
+                            "isStrikethrough": true
+                          },
+                          "meta": {
+                            "if": "{!NOT(ISBLANK($p.listPrice))}"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "definition": "tile/button",
+                      "meta": {
+                        "if": "{!NOT(ISBLANK($p.variationCount))}"
+                      },
+                      "attributes": {
+                        "label": "Browse",
+                        "variant": "secondary",
+                        "actions": {
+                          "click": [
+                            {
+                              "definition": "action/sendMessage",
+                              "attributes": {
+                                "content": "{!\"Show the variations of \" & $p.name}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    },
+                    {
+                      "definition": "tile/button",
+                      "meta": {
+                        "if": "{!ISBLANK($p.variationCount)}"
+                      },
+                      "attributes": {
+                        "label": "Add",
+                        "variant": "secondary",
+                        "iconName": "plus",
+                        "actions": {
+                          "click": [
+                            {
+                              "definition": "action/sendMessage",
+                              "attributes": {
+                                "content": "{!\"Add the \" & $p.name & \" (SKU \" & $p.sku & \") to \" & $data.buyerName & \"'s cart\"}"
+                              }
+                            }
+                          ]
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "definition": "tile/row",
+      "attributes": {
+        "gap": "sm",
+        "align": "center"
+      },
+      "meta": {
+        "if": "{!NOT(ISBLANK($data.nextPage))}"
+      },
+      "children": [
+        {
+          "definition": "tile/button",
+          "attributes": {
+            "label": "More products",
+            "variant": "secondary",
+            "actions": {
+              "click": [
+                {
+                  "definition": "action/sendMessage",
+                  "attributes": {
+                    "content": "{!\"Show me \" & $data.buyerName & \"'s next entitled products, page \" & TEXT($data.nextPage)}"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "definition": "tile/row",
+      "attributes": {
+        "gap": "sm",
+        "align": "center"
+      },
+      "meta": {
+        "if": "{!NOT(ISBLANK($data.catalogUrl))}"
+      },
+      "children": [
+        {
+          "definition": "tile/button",
+          "attributes": {
+            "label": "Open full catalog",
+            "variant": "secondary",
+            "iconName": "open-in-new",
+            "actions": {
+              "click": [
+                {
+                  "definition": "action/openLink",
+                  "attributes": {
+                    "url": "{!$data.catalogUrl}"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "definition": "tile/container",
+      "attributes": {
+        "variant": "footer",
+        "borderless": true
+      },
+      "children": [
+        {
+          "definition": "tile/row",
+          "attributes": {
+            "gap": "xs",
+            "align": "center",
+            "isWrapped": false
+          },
+          "children": [
+            {
+              "definition": "tile/icon",
+              "attributes": {
+                "name": "salesforce",
+                "size": "sm",
+                "alt": ""
+              }
+            },
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.footerCaption}",
+                "variant": "caption",
+                "color": "muted"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

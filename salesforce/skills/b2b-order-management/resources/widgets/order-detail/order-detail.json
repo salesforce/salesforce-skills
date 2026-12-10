@@ -1,0 +1,577 @@
+{
+  "type": "mosaic",
+  "definition": "tile/widget",
+  "children": [
+    {
+      "definition": "tile/row",
+      "attributes": {
+        "gap": "sm",
+        "align": "start",
+        "justify": "between"
+      },
+      "children": [
+        {
+          "definition": "tile/column",
+          "attributes": {
+            "gap": "xs"
+          },
+          "children": [
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.title}",
+                "variant": "h3"
+              }
+            },
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.subtitle}",
+                "variant": "caption",
+                "color": "muted"
+              }
+            }
+          ]
+        },
+        {
+          "definition": "tile/badge",
+          "attributes": {
+            "label": "{!$data.status.label}",
+            "variant": "{!$data.status.variant}"
+          }
+        }
+      ]
+    },
+    {
+      "definition": "tile/callout",
+      "attributes": {
+        "variant": "info",
+        "title": "Payment",
+        "description": "{!$data.paymentNote}"
+      },
+      "meta": {
+        "if": "{!NOT(ISBLANK($data.paymentNote))}"
+      }
+    },
+    {
+      "definition": "tile/container",
+      "attributes": {
+        "variant": "panel"
+      },
+      "children": [
+        {
+          "definition": "tile/column",
+          "attributes": {
+            "gap": "md"
+          },
+          "children": [
+            {
+              "definition": "tile/row",
+              "attributes": {
+                "gap": "md",
+                "isWrapped": false
+              },
+              "children": [
+                {
+                  "definition": "tile/column",
+                  "attributes": {
+                    "gap": "sm",
+                    "width": "stretch"
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "Order Total",
+                        "variant": "caption",
+                        "color": "muted"
+                      }
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$data.grandTotal}",
+                        "variant": "h1"
+                      }
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$data.deliveryNote}",
+                        "variant": "caption",
+                        "color": "muted"
+                      },
+                      "meta": {
+                        "if": "{!NOT(ISBLANK($data.deliveryNote))}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "definition": "tile/column",
+                  "attributes": {
+                    "gap": "sm",
+                    "width": "stretch"
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "Units",
+                        "variant": "caption",
+                        "color": "muted"
+                      }
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$data.units}",
+                        "variant": "h1"
+                      }
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$data.linesNote}",
+                        "variant": "caption",
+                        "color": "muted"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "definition": "tile/column",
+                  "attributes": {
+                    "gap": "sm",
+                    "width": "stretch"
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "Purchase Order",
+                        "variant": "caption",
+                        "color": "muted"
+                      }
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$data.poNumber}",
+                        "variant": "h1"
+                      }
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "Invoiced to the account",
+                        "variant": "caption",
+                        "color": "muted"
+                      }
+                    }
+                  ],
+                  "meta": {
+                    "if": "{!NOT(ISBLANK($data.poNumber))}"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "definition": "tile/container",
+      "attributes": {
+        "variant": "panel"
+      },
+      "children": [
+        {
+          "definition": "tile/column",
+          "attributes": {
+            "gap": "md"
+          },
+          "children": [
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "Ordered by",
+                "variant": "eyebrow",
+                "color": "muted"
+              }
+            },
+            {
+              "definition": "tile/row",
+              "attributes": {
+                "gap": "sm",
+                "align": "center",
+                "isWrapped": false
+              },
+              "children": [
+                {
+                  "definition": "tile/avatar",
+                  "attributes": {
+                    "initials": "{!$data.orderedBy.initials}",
+                    "size": "sm",
+                    "shape": "circle"
+                  }
+                },
+                {
+                  "definition": "tile/column",
+                  "attributes": {
+                    "gap": "xs",
+                    "width": "stretch"
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$data.orderedBy.name}",
+                        "variant": "body",
+                        "weight": "semibold"
+                      }
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$data.orderedBy.email}",
+                        "variant": "caption",
+                        "color": "muted"
+                      },
+                      "meta": {
+                        "if": "{!NOT(ISBLANK($data.orderedBy.email))}"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "definition": "tile/badge",
+                  "attributes": {
+                    "label": "{!\"On behalf of \" & $data.orderedBy.onBehalfOf}",
+                    "variant": "info"
+                  },
+                  "meta": {
+                    "if": "{!NOT(ISBLANK($data.orderedBy.onBehalfOf))}"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "if": "{!NOT(ISBLANK($data.orderedBy))}"
+      }
+    },
+    {
+      "definition": "tile/container",
+      "attributes": {
+        "variant": "panel"
+      },
+      "children": [
+        {
+          "definition": "tile/column",
+          "attributes": {
+            "gap": "md"
+          },
+          "children": [
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "Shipping",
+                "variant": "eyebrow",
+                "color": "muted"
+              }
+            },
+            {
+              "definition": "tile/datagrid",
+              "attributes": {
+                "appearance": "plain",
+                "caption": "Shipping",
+                "size": "sm",
+                "isHeaderless": true,
+                "verticalAlign": "top",
+                "columns": [
+                  {
+                    "key": "label",
+                    "header": "Detail",
+                    "sortable": false,
+                    "width": "28%",
+                    "textStyle": {
+                      "color": "muted"
+                    }
+                  },
+                  {
+                    "key": "value",
+                    "header": "Value",
+                    "sortable": false,
+                    "cellParts": {
+                      "sub": "sub"
+                    }
+                  }
+                ],
+                "rows": "{!$data.shippingRows}"
+              }
+            }
+          ]
+        }
+      ],
+      "meta": {
+        "if": "{!NOT(ISBLANK($data.shippingRows))}"
+      }
+    },
+    {
+      "definition": "tile/container",
+      "attributes": {
+        "variant": "panel"
+      },
+      "children": [
+        {
+          "definition": "tile/column",
+          "attributes": {
+            "gap": "md"
+          },
+          "children": [
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "Line items",
+                "variant": "eyebrow",
+                "color": "muted"
+              }
+            },
+            {
+              "definition": "tile/datagrid",
+              "attributes": {
+                "appearance": "plain",
+                "caption": "Line items",
+                "columns": [
+                  {
+                    "key": "product",
+                    "header": "Product",
+                    "cellParts": {
+                      "sub": "skuLabel"
+                    },
+                    "sortable": false
+                  },
+                  {
+                    "key": "qty",
+                    "header": "Qty",
+                    "type": "number",
+                    "align": "right",
+                    "sortable": false
+                  },
+                  {
+                    "key": "list",
+                    "header": "List Price",
+                    "type": "currency",
+                    "align": "right",
+                    "sortable": false
+                  },
+                  {
+                    "key": "discount",
+                    "header": "Discount",
+                    "align": "right",
+                    "sortable": false,
+                    "textStyle": {
+                      "color": "muted"
+                    }
+                  },
+                  {
+                    "key": "total",
+                    "header": "Total",
+                    "type": "currency",
+                    "align": "right",
+                    "sortable": false,
+                    "textStyle": {
+                      "weight": "bold"
+                    }
+                  }
+                ],
+                "rows": "{!$data.lineItems}"
+              }
+            },
+            {
+              "definition": "tile/column",
+              "attributes": {
+                "gap": "md"
+              },
+              "children": [
+                {
+                  "definition": "tile/row",
+                  "attributes": {
+                    "justify": "between",
+                    "align": "center",
+                    "isWrapped": false
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "Products",
+                        "variant": "body",
+                        "color": "muted"
+                      }
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$data.productsTotal}",
+                        "variant": "body"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "definition": "tile/row",
+                  "attributes": {
+                    "justify": "between",
+                    "align": "center",
+                    "isWrapped": false
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "Discount",
+                        "variant": "body",
+                        "color": "muted"
+                      }
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$data.discountTotal}",
+                        "variant": "body"
+                      }
+                    }
+                  ],
+                  "meta": {
+                    "if": "{!NOT(ISBLANK($data.discountTotal))}"
+                  }
+                },
+                {
+                  "definition": "tile/row",
+                  "attributes": {
+                    "justify": "between",
+                    "align": "center",
+                    "isWrapped": false
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "Delivery",
+                        "variant": "body",
+                        "color": "muted"
+                      }
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$data.deliveryTotal}",
+                        "variant": "body"
+                      }
+                    }
+                  ],
+                  "meta": {
+                    "if": "{!NOT(ISBLANK($data.deliveryTotal))}"
+                  }
+                },
+                {
+                  "definition": "tile/row",
+                  "attributes": {
+                    "justify": "between",
+                    "align": "center",
+                    "isWrapped": false
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "Tax",
+                        "variant": "body",
+                        "color": "muted"
+                      }
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$data.taxTotal}",
+                        "variant": "body"
+                      }
+                    }
+                  ]
+                },
+                {
+                  "definition": "tile/separator"
+                },
+                {
+                  "definition": "tile/row",
+                  "attributes": {
+                    "justify": "between",
+                    "align": "center",
+                    "isWrapped": false
+                  },
+                  "children": [
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "Order total",
+                        "variant": "body",
+                        "weight": "semibold"
+                      }
+                    },
+                    {
+                      "definition": "tile/text",
+                      "attributes": {
+                        "text": "{!$data.grandTotal}",
+                        "variant": "body",
+                        "weight": "semibold"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "definition": "tile/container",
+      "attributes": {
+        "variant": "footer",
+        "borderless": true
+      },
+      "children": [
+        {
+          "definition": "tile/row",
+          "attributes": {
+            "gap": "xs",
+            "align": "center",
+            "isWrapped": false
+          },
+          "children": [
+            {
+              "definition": "tile/icon",
+              "attributes": {
+                "name": "salesforce",
+                "size": "sm",
+                "alt": ""
+              }
+            },
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.footerCaption}",
+                "variant": "caption",
+                "color": "muted"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

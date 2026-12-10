@@ -1,0 +1,164 @@
+{
+  "type": "object",
+  "title": "Revenue trend",
+  "description": "Use for the store's revenue trend: sales and orders per period. Revenue trend, one bucket per period, oldest first. Send numbers unrounded; text is ready to display. Never send empty strings or placeholders.",
+  "sfdc_cms:typeClass": "sfdc_cms__block",
+  "properties": {
+    "attributes": {
+      "lightning:type": "lightning__objectType",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "subtitle",
+        "note",
+        "periods",
+        "sales",
+        "orders"
+      ],
+      "properties": {
+        "title": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Title",
+          "description": "The short widget title."
+        },
+        "subtitle": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Subtitle",
+          "description": "`<Store> · <period>`: the store name, then the period label."
+        },
+        "note": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Note",
+          "description": "One sentence, the trend's takeaway: which month is best, or how the running month's pace compares with the others. No dates, amounts, currency, freshness, window or source clauses; those Note clauses go unshown with the widget."
+        },
+        "periods": {
+          "lightning:type": "lightning__arrayType",
+          "type": "array",
+          "title": "Periods",
+          "items": {
+            "lightning:type": "lightning__textType",
+            "type": "string"
+          },
+          "description": "Short period labels, one per shown bucket, oldest first."
+        },
+        "sales": {
+          "lightning:type": "lightning__objectType",
+          "type": "object",
+          "title": "Sales",
+          "additionalProperties": false,
+          "required": [
+            "header",
+            "caption",
+            "series"
+          ],
+          "properties": {
+            "header": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Header",
+              "description": "The money header with the verified currency; also the table's sales column header."
+            },
+            "caption": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Caption",
+              "description": "One sentence naming the measure; when a projection series is present, add that the top of the <bucket> bar is its run-rate projection, with <bucket> as the full period label."
+            },
+            "series": {
+              "lightning:type": "lightning__arrayType",
+              "type": "array",
+              "title": "Series",
+              "items": {
+                "lightning:type": "lightning__objectType",
+                "type": "object",
+                "required": [
+                  "name",
+                  "data"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Name",
+                    "description": "Series name shown in the chart legend."
+                  },
+                  "data": {
+                    "lightning:type": "lightning__arrayType",
+                    "type": "array",
+                    "title": "Data",
+                    "items": {
+                      "lightning:type": "lightning__numberType",
+                      "type": [
+                        "number",
+                        "null"
+                      ]
+                    },
+                    "description": "One unrounded value per bucket, oldest first."
+                  }
+                }
+              },
+              "description": "Unrounded gross product sales per bucket as series `Actual`. Only when the Note has the projection clause, add a second series `Projected, rest of <bucket>` that is null for every bucket except the last, which is the projection minus that bucket's sales."
+            }
+          },
+          "description": "The gross product sales chart."
+        },
+        "orders": {
+          "lightning:type": "lightning__objectType",
+          "type": "object",
+          "title": "Orders",
+          "additionalProperties": false,
+          "required": [
+            "caption",
+            "series"
+          ],
+          "properties": {
+            "caption": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Caption",
+              "description": "One sentence naming the measure."
+            },
+            "series": {
+              "lightning:type": "lightning__arrayType",
+              "type": "array",
+              "title": "Series",
+              "items": {
+                "lightning:type": "lightning__objectType",
+                "type": "object",
+                "required": [
+                  "name",
+                  "data"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "name": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Name",
+                    "description": "Series name shown in the chart legend."
+                  },
+                  "data": {
+                    "lightning:type": "lightning__arrayType",
+                    "type": "array",
+                    "title": "Data",
+                    "items": {
+                      "lightning:type": "lightning__numberType",
+                      "type": "number"
+                    },
+                    "description": "One unrounded value per bucket, oldest first."
+                  }
+                }
+              },
+              "description": "Distinct orders per bucket as one series `Orders`; never projected."
+            }
+          },
+          "description": "The orders chart."
+        }
+      }
+    }
+  }
+}

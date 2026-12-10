@@ -1,0 +1,78 @@
+{
+  "type": "object",
+  "title": "Store picker",
+  "description": "Use only to ask which store, when the store is the one open question and the store list succeeded. The store question as a picker: one row per discovered store from the store list. Text is ready to display. Never send empty strings or placeholders.",
+  "sfdc_cms:typeClass": "sfdc_cms__block",
+  "properties": {
+    "attributes": {
+      "lightning:type": "lightning__objectType",
+      "additionalProperties": false,
+      "required": [
+        "subtitle",
+        "stores"
+      ],
+      "properties": {
+        "subtitle": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Subtitle",
+          "description": "`<N> live stores` when the [store status read](../../../references/store-status.md) finds every listed store live (`1 live store` for one); otherwise `<N> stores · <M> live` (`1 store · 0 live`); `<N> stores` (`1 store`) when that read fails. `<N>` counts the stores listed."
+        },
+        "stores": {
+          "lightning:type": "lightning__arrayType",
+          "type": "array",
+          "title": "Stores",
+          "minItems": 1,
+          "description": "Every discovered store, including stores with no orders, most orders this quarter first, then name A–Z.",
+          "items": {
+            "lightning:type": "lightning__objectType",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "orders"
+            ],
+            "properties": {
+              "id": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "Id",
+                "description": "The store's `store_id` from the store list, its WebStore record Id; the Select button sends it with the name."
+              },
+              "name": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "Name",
+                "description": "The store's name exactly as recorded; the Select button sends it, with its ID, as the answer."
+              },
+              "details": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "Details",
+                "description": "`<type>[ · <description>]`, the store's recorded values; a missing one is left out. Omit the key when both are empty."
+              },
+              "orders": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "Orders",
+                "description": "`<N> orders this quarter` (`1 order this quarter`, `No orders this quarter`), with a thousands separator. This quarter is today's calendar quarter in the org timezone, through now."
+              },
+              "status": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "Status",
+                "enum": [
+                  "Under construction",
+                  "Down for maintenance",
+                  "No site"
+                ],
+                "description": "The store's status from the [store status read](../../../references/store-status.md), shown as a badge. Omit the key when the store is live or the read failed."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "type": "object",
+  "title": "Stale stock",
+  "description": "Use for the stale-stock answer (IR-2) when its first table has rows. The IR-2 stale-stock answer: the first table's first five rows on one shared days scale. Text is ready to display. Never send empty strings or placeholders.",
+  "sfdc_cms:typeClass": "sfdc_cms__block",
+  "properties": {
+    "attributes": {
+      "lightning:type": "lightning__objectType",
+      "additionalProperties": false,
+      "required": [
+        "subtitle",
+        "stockLine",
+        "daysMax",
+        "cutoffDays",
+        "cutoffLabel",
+        "bands",
+        "products",
+        "returnsPrompt"
+      ],
+      "properties": {
+        "subtitle": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Subtitle",
+          "description": "`<Store> · No sale in <N> days as of <sales as-of date>`, for example `Alpine B2B · No sale in 60 days as of 9/22/2026`."
+        },
+        "stockLine": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Stock line",
+          "description": "`<N> products, <units> units on hand.` over the whole first table, units with thousands separators."
+        },
+        "daysMax": {
+          "lightning:type": "lightning__numberType",
+          "type": "number",
+          "title": "Days max",
+          "description": "The shared scale's end: the larger of 1.5 × the cutoff (rounded down) and the longest days since last sale shown."
+        },
+        "cutoffDays": {
+          "lightning:type": "lightning__numberType",
+          "type": "number",
+          "title": "Cutoff days",
+          "description": "The inactivity cutoff in days, for example `60`."
+        },
+        "cutoffLabel": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Cutoff label",
+          "description": "`<cutoff> days`, the cutoff marker's label."
+        },
+        "bands": {
+          "lightning:type": "lightning__arrayType",
+          "type": "array",
+          "title": "Bands",
+          "minItems": 1,
+          "maxItems": 1,
+          "description": "One band from the cutoff to `daysMax`: `{ from: <cutoff>, to: <daysMax>, variant: \"info\", label: \"Past <cutoff> days\" }`.",
+          "items": {
+            "lightning:type": "lightning__objectType",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to",
+              "variant",
+              "label"
+            ],
+            "properties": {
+              "from": {
+                "lightning:type": "lightning__numberType",
+                "type": "number",
+                "title": "From",
+                "description": "Where this band starts on the scale."
+              },
+              "to": {
+                "lightning:type": "lightning__numberType",
+                "type": "number",
+                "title": "To",
+                "description": "Where this band ends on the scale."
+              },
+              "variant": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "Variant",
+                "enum": [
+                  "info"
+                ],
+                "description": "The band's color variant."
+              },
+              "label": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "Label",
+                "description": "The band's legend label."
+              }
+            }
+          }
+        },
+        "products": {
+          "lightning:type": "lightning__arrayType",
+          "type": "array",
+          "title": "Products",
+          "minItems": 1,
+          "maxItems": 5,
+          "description": "The first table's first five rows (fewer when it has fewer), longest inactive first.",
+          "items": {
+            "lightning:type": "lightning__objectType",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "name",
+              "onHand",
+              "days",
+              "daysText"
+            ],
+            "properties": {
+              "name": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "Name",
+                "description": "The product name as in the first table."
+              },
+              "returns": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "Returns",
+                "description": "`High returns` for a product the high-returns clause names; the key is omitted otherwise."
+              },
+              "onHand": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "On hand",
+                "description": "`<units> units`, the On hand column with thousands separators."
+              },
+              "days": {
+                "lightning:type": "lightning__numberType",
+                "type": "number",
+                "title": "Days",
+                "description": "The Days since last sale column."
+              },
+              "daysText": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "Days text",
+                "description": "`<days> days`."
+              },
+              "stockValue": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "title": "Stock value",
+                "description": "Compact money for the product's stock value, for example `$11.6K`, only when the answer states it; the key is omitted otherwise."
+              }
+            }
+          }
+        },
+        "returnsPrompt": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Returns prompt",
+          "description": "`Most-returned products at <Store> from <cutoff date> to <sales as-of date>.`, the IR-5 request the Review returns button posts."
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "$comment": "Props for the IR-3 return summary widget (return-summary.renderer.json). The widget shows the IR-3 return rate clause, when it is given, as a first tile with its change in points, then the one-row table without Return lines as tiles under a short title and a store and period subtitle, in the template's column order, with the recorded return amount in compact money (`$38K`) and, under it, its share of gross product sales when IR-3 gives that clause for the same amount. Return lines, the exact amount and the summary sentence are left out of the widget. One fixed line under the tiles says the recorded return amount is repayment, not settled refunds; the rest of the Note is left out.",
+  "props": {
+    "title": {
+      "description": "Short widget title, `Returns`.",
+      "type": "string",
+      "example": "Returns"
+    },
+    "subtitle": {
+      "description": "The store name and the period, joined by ` · `.",
+      "type": "string",
+      "example": "Alpine B2B · Q2 2026"
+    },
+    "rateValue": {
+      "description": "The order return rate with 1 decimal (`3.1%`); `—` when IR-9's order-cohort evidence fails and IR-3 has no rate clause.",
+      "type": "string",
+      "example": "3.1%"
+    },
+    "rateChange": {
+      "description": "The change from the previous equal-length range in points, an arrow and 1 decimal from the unrounded rates (`↓ 0.7 pts`, `↑ 1.2 pts`), `0.0 pts` when unchanged, or `No baseline`; `Not measured` when there is no rate clause.",
+      "type": "string",
+      "example": "↓ 0.7 pts"
+    },
+    "rateChangeVariant": {
+      "description": "`success` for a fall, `error` for a rise, `secondary` for unchanged, no baseline or not measured.",
+      "type": "string",
+      "example": "success"
+    },
+    "rateCaption": {
+      "description": "`<k> of <N> orders placed` from the return rate clause (`1 order`); `Order cohort incomplete` when there is no rate clause.",
+      "type": "string",
+      "example": "41 of 1,320 orders placed"
+    },
+    "returnOrders": {
+      "description": "Return orders as a locale integer.",
+      "type": "string",
+      "example": "41"
+    },
+    "returnedQuantity": {
+      "description": "Returned quantity as a whole number.",
+      "type": "string",
+      "example": "74"
+    },
+    "amountHeader": {
+      "description": "The money header with the verified currency.",
+      "type": "string",
+      "example": "Recorded return amount (USD)"
+    },
+    "amountValue": {
+      "description": "The recorded return amount in compact money (`$38K`, `$1.24M`); the exact amount is left out of the widget.",
+      "type": "string",
+      "example": "$38K"
+    },
+    "shareCaption": {
+      "description": "`<p>% of sales` from the share of sales clause, 1 decimal, when IR-3 gives that clause and its returned product amount equals the recorded return amount; empty otherwise.",
+      "type": "string",
+      "example": "2.6% of sales"
+    }
+  }
+}
