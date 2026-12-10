@@ -14,7 +14,7 @@ A Salesforce admin completes these steps once for the org.
 
 4. Optional: Control which actions Claude can take.
 
-5. Make the Salesforce plugin available to your users, and share the consumer key with them.
+5. Make the Salesforce plugin available to your users, and share the consumer key and consumer secret with the Claude owner, who enters them when adding the Salesforce connector.
 
 ## End User Setup
 
@@ -22,7 +22,7 @@ Each user completes these steps after the admin setup is done.
 
 1. Make sure the Salesforce plugin is installed and turned on in Claude.
 
-2. Add the consumer key from your admin to `.mcp.json`, and sign in to the Salesforce connector.
+2. Sign in to the Salesforce connector. The Claude owner enters the consumer key and consumer secret from your admin when adding the connector.
 
 ## Move from the Beta Release
 

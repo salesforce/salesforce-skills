@@ -30,7 +30,7 @@ For the complete setup walkthrough, see [SETUP.md](SETUP.md).
 
 ### 1. Set Up Salesforce (Salesforce Admin)
 
-A Salesforce admin completes a one-time setup in Salesforce and then gives you the consumer key. See [Set Up Salesforce in Claude](https://help.salesforce.com/s/articleView?id=platform.set_up_salesforce_in_claude.htm&type=5) in Salesforce Help.
+A Salesforce admin completes a one-time setup in Salesforce and then gives the Claude owner the consumer key and consumer secret. See [Set Up Salesforce in Claude](https://help.salesforce.com/s/articleView?id=platform.set_up_salesforce_in_claude.htm&type=5) in Salesforce Help.
 
 ### 2. Turn On the Plugin
 
@@ -38,7 +38,7 @@ Make sure the Salesforce plugin is installed and turned on in Claude.
 
 ### 3. Connect Salesforce
 
-Add the consumer key from your admin to `.mcp.json`, and sign in to the Salesforce connector. To use optional services, such as email or calendar, connect them separately in Claude.
+The Claude owner enters the consumer key and consumer secret from your admin when adding the Salesforce connector. Then sign in to the Salesforce connector. To use optional services, such as email or calendar, connect them separately in Claude.
 
 ### 4. Try It
 

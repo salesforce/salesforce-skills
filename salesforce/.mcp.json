@@ -4,7 +4,7 @@
       "type": "http",
       "url": "https://api.salesforce.com/platform/mcp/v1/platform/headless",
       "headers": {
-        "X-AIForce-Plugin": "salesforce@1.0.1",
+        "X-AIForce-Plugin": "salesforce@1.0.2",
         "X-AIForce-Schema": "1"
       },
       "description": "Connect to Salesforce to discover available capabilities, read Salesforce data, make guided updates, and display interactive results, subject to your Salesforce permissions."

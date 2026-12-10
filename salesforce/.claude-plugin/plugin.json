@@ -1,6 +1,6 @@
 {
   "name": "salesforce",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "displayName": "Salesforce",
   "description": "The Salesforce in Claude plugin pairs the Salesforce MCP Server with prebuilt skills for sellers, marketers, revenue teams, and B2B commerce teams. Securely access Customer 360 data and Salesforce capabilities in chat: prep for meetings, create campaigns, manage quotes and orders, and place orders for buyers. Builders can configure and customize Salesforce. Take action where you already work, all with Salesforce security, permissions, and governance. Now generally available.",
   "icon": "./.claude-plugin/icon.jpg",
