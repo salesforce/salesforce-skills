@@ -9,7 +9,7 @@ Use the installed plugin's name and version. Read its `.claude-plugin/plugin.jso
 ```text
 /salesforce:update
 Salesforce Updates
-Created with plugin version 1.0.2
+Created with plugin version 1.0.3
 ```
 
 ## `schedule`

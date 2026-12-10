@@ -26,7 +26,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.2/sales-cloud/summarize-conversation-transcript/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.3/sales-cloud/summarize-conversation-transcript/SKILL.md"
 }
 ```
 
