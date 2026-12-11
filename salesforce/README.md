@@ -6,7 +6,7 @@ A Claude plugin that brings your Salesforce data and intelligence into Claude. A
 
 The Salesforce plugin includes ready-to-use skills for sales, revenue, marketing, and commerce teams.
 
-- **Sales:** Account executives start their day with a briefing on meetings, deals closing soon, and customer emails. They also prep for calls, follow up after them, and draft outreach. Sales leaders review their team's pipeline and get coaching questions for each rep.
+- **Sales:** Account executives start their day with a briefing on meetings, deals closing soon, and customer emails. They also prep for calls, follow up after them, and draft outreach. Sales leaders review their team's pipeline and get coaching questions for each at-risk deal.
 
 - **Revenue Cloud:** Revenue operations teams manage quotes, orders, approvals, the product catalog, and assets.
 
@@ -64,9 +64,13 @@ Every skill respects each user's Salesforce permissions. Skills that create or u
 
 ## Design Principles
 
-- **Use existing access, and change records only after approval.** Read-only skills don't create or change Salesforce records. Skills that do change records ask you to confirm first.
+- **Use existing access, and change records only on your request.** Read-only skills don't create or change Salesforce records. Most skills that change records show you the change and ask you to confirm first. There are exceptions. In B2B Commerce, changing a quote's merchant-side status (Draft, In Review, Approved, or Rejected) applies on your request without a separate confirmation, and Claude re-reads the record after each write to show you the result.
 
-- **Draft before sending.** Skills create outreach and follow-up emails as drafts for you to review. Skills never send them automatically.
+- **Draft before sending, except auto-send cadence steps.** Outreach and follow-up emails are created as drafts for you to review. The exception is a cadence that you build with an auto-send email step. Once the cadence is active, that step sends its template automatically to every enrolled prospect without further review.
+
+- **Honor opt-outs for outreach.** Skills that draft or send outreach don't bypass Salesforce's opt-out handling. Salesforce's unsubscribe handling applies, and you remain responsible for sending only to people you are allowed to contact. Don't contact records marked as opted out or do-not-contact.
+
+- **Keep people in the loop on people decisions.** Team pipeline and win-loss outputs show team totals, deals and per-rep amounts in alphabetical order. They don't rate or rank individuals. A manager should review these outputs before acting on them, and should tell reps when AI informs a decision about them.
 
 - **Stay grounded in records.** Skills link to the Salesforce records they discuss and keep the values they query.
 

@@ -28,7 +28,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.3/sales-cloud/draft-outreach/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.4/sales-cloud/draft-outreach/SKILL.md"
 }
 ```
 
@@ -87,6 +87,7 @@ Step 1 is the authority on names — use exact strings from it, never guess. Fro
 
 ## 2. Read (fill from step 1)
 
+Search the recipient's name without any title, in any language ("Dr. Jane Roe" → `Jane Roe`), in either variant.
 `%NAME%` = recipient's name and `%COMPANY%` = the company/account named in the request (swap `Name: { like: ... }` for `Email: { eq: \"%EMAIL%\" }` when given an email instead). Resolve both before the rich read — `first: 1` on a name does not pick the right record:
 
 ```

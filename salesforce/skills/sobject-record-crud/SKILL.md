@@ -26,7 +26,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.3/sales-cloud/sobject-record-crud/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.4/sales-cloud/sobject-record-crud/SKILL.md"
 }
 ```
 
@@ -132,7 +132,7 @@ What comes back (all text is HTML-encoded — decode `&amp;` `&lt;` `&gt;` `&quo
 
 Only needed when reading or editing an existing record. If the user already gave a Salesforce Id, use it directly and skip the search; still fetch and verify its identity before proposing an edit.
 
-Prefer searching on whichever grounded field is labeled "Name" (most objects: Contact, Case via `Subject`-less objects, Contract, Quote, Order, Asset, custom objects). If no field is labeled "Name" (e.g. Case's identifying field is the system `CaseNumber`, not freely searchable by text), ask the user for the record's Id or number instead of guessing a search field — unless a relationship anchor or recency qualifier (below) already narrows it down without one.
+Prefer searching on whichever grounded field is labeled "Name" (most objects: Contact, Case via `Subject`-less objects, Contract, Quote, Order, Asset, custom objects). If no field is labeled "Name" (e.g. Case's identifying field is the system `CaseNumber`, not freely searchable by text), ask the user for the record's Id or number instead of guessing a search field — unless a relationship anchor or recency qualifier (below) already narrows it down without one. For a person (Contact, Lead), search the name without any title, in any language ("Dr. Jane Roe" → `Jane Roe`).
 
 ```
 dispatch_readonly(method: "GET", url: "/services/data/v65.0/graphql",

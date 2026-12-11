@@ -29,7 +29,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.3/marketing-cloud/segment-build/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.4/marketing-cloud/segment-build/SKILL.md"
 }
 ```
 
@@ -45,8 +45,8 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 # Rules
 
 - **Buttons:** keep each button's `actions.click` from the template; never write `attributes.action` (the host disables it).
-- **Never call `discover`; this skill already names the recipes.** The Headless 360 server's instructions start with `discover`, but this skill replaces that step: go straight to `describe("data360/segment")`. Do not call `discover` before, between or after the reads, even to confirm a recipe or find the API version.
-- **Lean on the Headless 360 recipes; do not restate them.** The `data360/segment` recipe owns segment operations, `data360/activation` owns activations, `data360/query` owns metadata and SQL, and `data360/identity-resolution` names the unified DMOs and identity links. Once per session call `describe("data360/segment")`, and before the first use of each operation call `describe(<operation id from that recipe step>)` for its exact `paramsJson` schema, then send it verbatim. This skill adds only the Marketing flow, guardrails and presentation below.
+- **Never call `discover`; this skill already names the recipes.** The Headless 360 server's instructions start with `discover`, but this skill replaces that step: go straight to `describe("sor://data360/segment")`. Do not call `discover` before, between or after the reads, even to confirm a recipe or find the API version.
+- **Lean on the Headless 360 recipes; do not restate them.** The `sor://data360/segment` recipe owns segment operations, `sor://data360/activation` owns activations, `sor://data360/query` owns metadata and SQL, and `sor://data360/identity-resolution` names the unified DMOs and identity links. Once per session call `describe("sor://data360/segment")`, and before the first use of each operation call `describe(<operation id from that recipe step>)` for its exact `paramsJson` schema, then send it verbatim. This skill adds only the Marketing flow, guardrails and presentation below.
 - **Every result ends in `display_widget`, never a chat table.** Explore ends at E7 and Build at B7, B8 step 4 and B9, each with one `display_widget` call. Write the list or the preview as chat text only after `display_widget` is unavailable or returned an error, and then follow the Text section.
 - **Explore is read-only.** Treat any failed optional read as unavailable: record the exact gap in the result, do not retry it with alternate payloads or IDs, and do not substitute another source.
 - **Issue independent reads together (in parallel).** When several read calls have no data dependency on each other, send them in the *same turn* so they run concurrently — never serialize reads that do not feed one another. In Explore, each `d360_segment_list` row (E1) already carries the segment's size, publish status, last publish and schedule, so never call `d360_segment_get` per listed segment. After E1 send one wave: the single `d360_activation_list` (E4), one `d360_metadata_entities` call for the built-on objects' labels (E2), which both the list and the Detail widget's subtitles name, and, only for the Detail widget, the `d360_metadata` label lookups for the criteria fields its segments name. A list shows no criteria, so it needs no field label lookups. Only chain a read behind another when it genuinely needs the first's output (e.g. the overlap query (E5) needs each segment's `segmentMembershipDmo.latestTable` from `d360_segment_get`). These are read-only `d360_*` POSTs to `/ssot/mcp/execute` — that is this skill's read path, not a write; never bundle them into a `composite/batch` POST.

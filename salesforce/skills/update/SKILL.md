@@ -26,7 +26,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.3/sales-cloud/update/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.4/sales-cloud/update/SKILL.md"
 }
 ```
 
@@ -48,8 +48,8 @@ Keep the daily `Salesforce Updates` schedule, if the user opted in to one, stamp
 **Load the scheduling / task-list capability in one ToolSearch.**
 
 List the current scheduled tasks and find the daily job named `Salesforce Updates` (or whose prompt starts with `Salesforce Updates` or has this installation's exact command as the first line from the [Configure task prompt](../configure/references/daily-refresh.md#task-prompt); also match a legacy `Daily Headless 360 update` or `Daily configure refresh`). Then:
-- **It exists and its `Created with plugin version …` line already equals `1.0.3`** → leave it; nothing to do.
-- **It exists at an older version, or under a legacy name** → delete it and re-create it with that playbook's task prompt (named `Salesforce Updates`, carrying `Created with plugin version 1.0.3`), advancing the baseline to the current version.
+- **It exists and its `Created with plugin version …` line already equals `1.0.4`** → leave it; nothing to do.
+- **It exists at an older version, or under a legacy name** → delete it and re-create it with that playbook's task prompt (named `Salesforce Updates`, carrying `Created with plugin version 1.0.4`), advancing the baseline to the current version.
 - **No such job exists** → do not create one; the user declined or never opted in, and `configure` creates it only on their yes.
 
-Use an off-`:00/:30` minute when creating a replacement daily task. This runs unattended — emit no chat narration unless something fails or the user ran `update` interactively (then one line: that the schedule is current at version `1.0.3`).
+Use an off-`:00/:30` minute when creating a replacement daily task. This runs unattended — emit no chat narration unless something fails or the user ran `update` interactively (then one line: that the schedule is current at version `1.0.4`).

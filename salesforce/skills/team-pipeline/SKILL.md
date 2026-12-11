@@ -28,7 +28,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.3/sales-cloud/team-pipeline/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.4/sales-cloud/team-pipeline/SKILL.md"
 }
 ```
 
@@ -180,14 +180,13 @@ Skip this for stage-only, attention-only and direct hygiene asks. **Projected at
 
 For `byRep`, use disjoint Closed, Commit, Best Case and remaining Pipeline contributions. The SOQL/GraphQL category rollup is already incremental; on Tableau, confirm whether forecast totals are cumulative and subtract only when their semantics and scope are verified. On the Tableau path, never reconstruct a missing forecast/quota row (answer 7) from category slices; on the SOQL/GraphQL path the category rollup is the source, so use it. Omit an unavailable category rather than treating unknown as zero. **Quota is optional for `byRep`: with no quota, still send the card** — segments from Closed, Commit, Best Case and Pipeline, `projected` = Closed + Commit, a `projectedLabel`, and no `quota` or `attainment`. A missing quota, an unavailable `ExpectedRevenue`, or reps with identical figures never justifies omitting the card. Set one common max at least as large as every full stack and quota. Missing/zero quota means no marker and no percentage. Show rep segment/territory only if it was read. Use consistent category labels and colors across all reps: Closed = `tone: "success"`, Commit = `tone: "success"` with `soft: true`, Best Case = `tone: "info"`, remaining Pipeline = `tone: "info"` with `soft: true`. These reuse the design-token status and action marks (soft is the same mark mixed toward the card surface); never invent colors. Build `byRep.legend` from the union of categories actually present in any rep’s segments, not only the last rep; each entry has the same label, tone and soft flag as its segments.
 
-For each rep, compute and assign a one-word **Call**:
+For each rep, show amounts only, listed **alphabetically by rep name**. Do not rate, score or rank reps, and do not assign Ahead / On-track / Behind or any similar label:
 
-| Rep | Closed | Commit | Weighted | vs Quota | Call |
-|---|---|---|---|---|---|
+| Rep | Closed | Commit | Weighted | vs Quota |
+|---|---|---|---|---|
 
 - **Weighted** = sum of (Amount × Probability/100) across open opps
-- **Call** = Ahead (closed ≥ quota or weighted comfortably covers gap) / On-track / Behind
-- Tip: if a rep's Commit > Weighted, their stages are probably optimistic — challenge it.
+- Tip: if the Commit total on a deal is far above its Weighted amount, the stage is probably optimistic — raise it as a question about that deal.
 
 If quotas aren't in SFDC, reuse a quota the user gave or omit quota markers and percentages; do not block a stage or hygiene answer to ask for quota.
 
@@ -206,14 +205,14 @@ The "do this" is the point. Be specific enough that the leader can act without f
 Skip this for attainment-only and stage-only asks. Full-book hygiene counts may span a broader date range than the period chart: label that scope explicitly and never imply those totals are quarter-filtered. Named deals remain a bounded sample.
 
 - **At-risk Commit deals:** any Commit-category deal with risk flags — these threaten the number
-- **Coaching signals:** reps with high stale-% (from the hygiene aggregates above, full book) or low coverage
-- **Hygiene:** reps ranked by the stale/past-CloseDate/blank-NextStep aggregate counts (full book, not the sample) — name specific accounts from the top-60 sample where they overlap
+- **Coaching signals:** deal-level signals only (stale deals, thin coverage on a specific deal or stage). Do not single out or rank reps.
+- **Hygiene:** team totals of stale/past-CloseDate/blank-NextStep counts (full book, not the sample), with any per-rep counts listed alphabetically and not ranked — name specific accounts from the top-60 sample where they overlap
 - **Big swings:** deals >2x average that could make or break the quarter
 
 ## 7. Monday questions
 Skip this unless the prompt asks for coaching or a broad review yields an actionable risk. Use existing evidence; do not re-search every rep by default.
 
-For each Behind or At-risk rep, write ONE question phrased the way the leader would actually ask it in a 1:1 or Slack. Grounded in a specific deal, conversational, not interrogative. Examples: "where's the [Account] security review at — saw it's been a couple weeks" / "do you need anything from me on [Account] or is it just waiting on them."
+For each at-risk deal (up to 3–5), write ONE question phrased the way the leader would actually ask it in a 1:1 or Slack. Grounded in a specific deal, conversational, not interrogative. Examples: "where's the [Account] security review at — saw it's been a couple weeks" / "do you need anything from me on [Account] or is it just waiting on them."
 
 Search Slack for each rep's recent posts in the team channel from config — if they already flagged something, reference it instead of re-asking.
 
@@ -251,7 +250,7 @@ A prompt that combines asks, or fits no row below, is treated as Broad.
 | The prompt is… | Send / read |
 |---|---|
 | Broad ("how's my team's pipeline looking this quarter?") | `title` + `answer` + `byRep` + `byStage` + `attention`; tail only for a useful move; `sources`. Run the broad-review reads. Send `byRep` whenever the forecast-category rollup returned data for at least one rep; quota is not needed. |
-| Rep comparison ("who is behind quota?") | Only `byRep`, plus the required head and sources. Skip stage, sample, hygiene and evidence. |
+| Rep comparison ("how do my reps compare?") | Only `byRep` (amounts, alphabetical; no rating or ranking), plus the required head and sources. Skip stage, sample, hygiene and evidence. |
 | Stage distribution ("show open pipeline by stage") | Only `byStage`, plus the required head and sources. Read the full-book stage aggregate only after team resolution/grounding. |
 | Attention ("which deals need attention?") | Only `attention`, plus the required head and sources; tail only if actionable. Read the bounded risk sample and relevant hygiene aggregates, not quota or stage totals. |
 | Direct fact ("how many deals are past due?", "what's our open pipeline?") | `title` + `answer` + `sources`, no cards or tail. Run only the matching aggregate. |
@@ -271,43 +270,11 @@ A prompt that combines asks, or fits no row below, is treated as Broad.
 
 ```json
 {
-  "title": "Your team projects 56% of quota with 38 days left — Shannon needs the most help.",
-  "answer": "- Across **3 reps**, you have **$410K closed won** and **$7.9M open pipeline** against a **$2.4M team quota**.\n- Closed plus Commit lands at **$1.336M (56%)**; adding Best Case reaches **$2.152M**, a **$248K gap**, with **3.3× open coverage**.\n- **Marcus Levine projects 75%** and **Bryan Corcoran 63%**, while **Shannon Mathews projects 29%** and owns **8 of 11** past-due deals across the full book.",
+  "title": "Your team projects 56% of quota with 38 days left — $248K short of the full-upside number.",
+  "answer": "- Across **3 reps**, you have **$410K closed won** and **$7.9M open pipeline** against a **$2.4M team quota**.\n- Closed plus Commit lands at **$1.336M (56%)**; adding Best Case reaches **$2.152M**, a **$248K gap**, with **3.3× open coverage**.\n- Per-rep amounts are listed alphabetically on the chart below, and **8 of the 11** past-due deals are concentrated in one book.",
   "byRep": {
     "max": 5000000,
     "items": [
-      {
-        "name": "Shannon Mathews",
-        "detail": "Enterprise · Manufacturing",
-        "projected": 232000,
-        "attainment": "29% of $800K",
-        "quota": 800000,
-        "segments": [
-          {
-            "label": "Closed",
-            "value": 85000,
-            "tone": "success"
-          },
-          {
-            "label": "Commit",
-            "value": 147000,
-            "tone": "success",
-            "soft": true
-          },
-          {
-            "label": "Best Case",
-            "value": 250000,
-            "tone": "info"
-          },
-          {
-            "label": "Pipeline",
-            "value": 1603000,
-            "tone": "info",
-            "soft": true
-          }
-        ],
-        "projectedLabel": "$232K"
-      },
       {
         "name": "Bryan Corcoran",
         "detail": "Enterprise · FS + Retail",
@@ -371,6 +338,38 @@ A prompt that combines asks, or fits no row below, is treated as Broad.
           }
         ],
         "projectedLabel": "$600K"
+      },
+      {
+        "name": "Shannon Mathews",
+        "detail": "Enterprise · Manufacturing",
+        "projected": 232000,
+        "attainment": "29% of $800K",
+        "quota": 800000,
+        "segments": [
+          {
+            "label": "Closed",
+            "value": 85000,
+            "tone": "success"
+          },
+          {
+            "label": "Commit",
+            "value": 147000,
+            "tone": "success",
+            "soft": true
+          },
+          {
+            "label": "Best Case",
+            "value": 250000,
+            "tone": "info"
+          },
+          {
+            "label": "Pipeline",
+            "value": 1603000,
+            "tone": "info",
+            "soft": true
+          }
+        ],
+        "projectedLabel": "$232K"
       }
     ],
     "legend": [
@@ -407,19 +406,6 @@ A prompt that combines asks, or fits no row below, is treated as Broad.
     ],
     "series": [
       {
-        "name": "Shannon Mathews",
-        "data": [
-          200000,
-          250000,
-          160000,
-          170000,
-          100000,
-          100000,
-          450000,
-          570000
-        ]
-      },
-      {
         "name": "Bryan Corcoran",
         "data": [
           100000,
@@ -443,6 +429,19 @@ A prompt that combines asks, or fits no row below, is treated as Broad.
           350000,
           450000,
           750000
+        ]
+      },
+      {
+        "name": "Shannon Mathews",
+        "data": [
+          200000,
+          250000,
+          160000,
+          170000,
+          100000,
+          100000,
+          450000,
+          570000
         ]
       }
     ]
@@ -468,10 +467,10 @@ A prompt that combines asks, or fits no row below, is treated as Broad.
     }
   ],
   "callout": {
-    "lead": "11 deals are past their close date — 8 of them are Shannon’s.",
-    "text": "The full-book overdue count includes $1.24M owned by Shannon. Meridian Insurance ($530K) and Cascade Energy ($410K) need confirmed close dates or disqualification. With 38 days to quarter close, make cleanup and qualification the next 1:1 topic.",
-    "buttonLabel": "Review Shannon’s at-risk deals",
-    "actionMsg": "Show me the at-risk deals for Shannon Mathews and recommend the next action for each."
+    "lead": "11 deals are past their close date — 8 of them sit in a single book.",
+    "text": "The full-book overdue count includes $1.24M in one book. Meridian Insurance ($530K) and Cascade Energy ($410K) need confirmed close dates or disqualification. With 38 days to quarter close, make cleanup and qualification the next 1:1 topic.",
+    "buttonLabel": "Review the at-risk deals",
+    "actionMsg": "Show me the at-risk deals for my team and recommend the next action for each."
   },
   "sources": [
     {
@@ -562,7 +561,7 @@ A prompt that combines asks, or fits no row below, is treated as Broad.
 ```json
 {
   "title": "11 open deals are past their close date across the full book.",
-  "answer": "- **Shannon Mathews owns 8** of the team’s **11 past-due deals**.\n- This count covers **all open deals**, including those outside this quarter.",
+  "answer": "- **8 of the team’s 11 past-due deals** sit in a single book.\n- This count covers **all open deals**, including those outside this quarter.",
   "sources": [
     {
       "label": "Full-book overdue opportunity counts by rep"
@@ -763,7 +762,7 @@ A prompt that combines asks, or fits no row below, is treated as Broad.
         "items": {
           "type": "array",
           "minItems": 1,
-          "description": "Reps sorted by projected attainment ascending when quotas are known; otherwise explain the ordering.",
+          "description": "Reps in alphabetical order by name. Do not sort or rank reps by attainment.",
           "items": {
             "type": "object",
             "additionalProperties": false,
@@ -994,9 +993,9 @@ Scope reading and output to the prompt here too. A narrow ask gets only its answ
 Target $[X] | Closed $[X] | [N] days left
 
 ## Scoreboard
-| Rep | Closed | Commit | Weighted | Gap | Call |
-|---|---|---|---|---|---|
-| [Name] | $[X] | $[X] | $[X] | $[X] | Behind |
+| Rep | Closed | Commit | Weighted | Gap |
+|---|---|---|---|---|
+| [Name] | $[X] | $[X] | $[X] | $[X] |
 ...
 | **Team** | **$[X]** | **$[X]** | **$[X]** | **$[X]** | |
 

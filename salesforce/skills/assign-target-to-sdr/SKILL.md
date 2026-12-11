@@ -26,7 +26,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.3/sales-cloud/assign-target-to-sdr/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.4/sales-cloud/assign-target-to-sdr/SKILL.md"
 }
 ```
 
@@ -54,7 +54,7 @@ This invokes a write action - needs a Salesforce connector with create/update ac
 
 These are independent (target lookup doesn't depend on the agent list, or vice versa) — issue both dispatches in one turn, not sequentially, together with the API version and target-org reads below.
 
-**Target — Contact + Lead in one GraphQL call.** This read uses only standard fields (`Name`, `Email`, `Title`, `Company`, `Status`, `Account.Name`), so it needs no ObjectInfo grounding — grounding is for custom/org-specific fields, and there are none here. Both objects are UI-API-serviceable, so query them as two roots of the same GraphQL request rather than splitting one to SOQL:
+**Target — Contact + Lead in one GraphQL call.** This read uses only standard fields (`Name`, `Email`, `Title`, `Company`, `Status`, `Account.Name`), so it needs no ObjectInfo grounding — grounding is for custom/org-specific fields, and there are none here. Both objects are UI-API-serviceable, so query them as two roots of the same GraphQL request rather than splitting one to SOQL: Search a person's name without any title, in any language ("Dr. Jane Roe" → `Jane Roe`), in either variant.
 
 ```
 dispatch_readonly(method: "GET", url: "/services/data/v65.0/graphql",

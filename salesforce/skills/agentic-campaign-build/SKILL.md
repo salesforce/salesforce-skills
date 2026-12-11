@@ -31,7 +31,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.3/marketing-cloud/agentic-campaign-build/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.4/marketing-cloud/agentic-campaign-build/SKILL.md"
 }
 ```
 

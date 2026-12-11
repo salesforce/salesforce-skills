@@ -28,7 +28,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.3/sales-cloud/executive-movement/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.4/sales-cloud/executive-movement/SKILL.md"
 }
 ```
 
@@ -122,6 +122,8 @@ dispatch_readonly(method: "GET", url: "/services/data/v65.0/graphql",
 ```
 
 `<CONTACT_FILTER>` = `Name: { like: \\\"%NAME%\\\" }`, `Email: { eq: \\\"<EMAIL>\\\" }`, or `and: [{ Name: { like: \\\"%NAME%\\\" } }, { Account: { Name: { like: \\\"%COMPANY%\\\" } } }]`.
+
+Search a person's name without any title, in any language ("Dr. Jane Roe" → `Jane Roe`): `Name` excludes the salutation, so a term that keeps it matches nothing.
 
 When an executive moves **to** a company, resolve that destination account too (same Account shape). If it is not in the CRM, say "new company not in CRM": that is a growth opening.
 

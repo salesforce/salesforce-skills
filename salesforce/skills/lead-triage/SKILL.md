@@ -28,7 +28,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.3/sales-cloud/lead-triage/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.4/sales-cloud/lead-triage/SKILL.md"
 }
 ```
 
@@ -100,7 +100,7 @@ From each response, select relevant `__c` fields by API name and label (segment,
 
 ## 2. Read lead + matching account (templated, resolve → read)
 
-When `<LEAD_FILTER>` is a name and company pattern (`and: [{ Name: { like: "%<name>%" } }, { Company: { like: "%<company>%" } }]`), `first: 1` does not pick the right lead. Resolve first, fields only:
+When `<LEAD_FILTER>` is a name and company pattern (`and: [{ Name: { like: "%<name>%" } }, { Company: { like: "%<company>%" } }]`), `first: 1` does not pick the right lead. Resolve first, fields only, with the name without any title in any language ("Dr. Jane Roe" → `Jane Roe`):
 
 ```
 dispatch_readonly(method: "GET", url: "/services/data/v65.0/graphql",

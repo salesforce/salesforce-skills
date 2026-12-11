@@ -28,7 +28,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.3/sales-cloud/win-loss-review/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.4/sales-cloud/win-loss-review/SKILL.md"
 }
 ```
 
@@ -109,7 +109,7 @@ Use whatever doc/email tools are available; skip silently if none are present (S
 
 Compute only asked-for patterns. Loss reasons use grounded scalar categories with stated coverage, or an explicitly named evidence subset with its own denominator; never extrapolate top-five evidence to all losses. No-decision status requires affirmative evidence, not an absent competitor. Qualitative observations and small samples do not establish quantitative certainty. The displayed largest losses are a subset, not the headline population; label displayed/total count and cap explicitly. Missing currency, category coverage or stage history belongs in the answer, not a fabricated field. These rules supersede full-review and fallback instructions below.
 
-- **Win rate** overall and by: rep, lead source, deal size band, industry, type (new vs expansion)
+- **Win rate** overall and by: lead source, deal size band, industry, type (new vs expansion). Do not break win rate out by rep or any named individual; team totals only.
 - **Loss stage distribution:** where do losses die — the last **non-closed** `StageName` in each lost opp's history child (NOT "Closed Lost"). Most at Discovery? at Proposal? (Fall back to final `StageName` only if history is unavailable.)
 - **Median days in stage:** from consecutive history-row `CreatedDate` deltas (omit if no history child).
 - **Cycle length:** median days (`CloseDate` − `CreatedDate`) for wins vs losses
@@ -322,7 +322,7 @@ Scope this fallback to the prompt too: lead with the answer, then only the reque
 | Cut | Win Rate | n |
 |---|---|---|
 | Overall | <pct>% | <N> |
-| By rep / source / size band / industry | <pct>% | <N> |
+| By source / size band / industry | <pct>% | <N> |
 
 ## Where Losses Die
 | Stage | % of losses | Median days in stage |
@@ -343,6 +343,6 @@ Scope this fallback to the prompt too: lead with the answer, then only the reque
 
 ## Recommended Actions
 1. Systemic — <process/enablement tied to the headline>
-2. Coaching — <which rep, on what>
+2. Coaching — <which pattern, stage or deal-level practice to coach, not which person>
 3. Data — <what to start capturing>
 ```

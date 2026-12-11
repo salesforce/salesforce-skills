@@ -28,7 +28,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.3/sales-cloud/log-activity/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.4/sales-cloud/log-activity/SKILL.md"
 }
 ```
 
@@ -117,7 +117,7 @@ dispatch_readonly(method: "GET", url: "/services/data/v65.0/graphql",
 
 Skip the resolve call if the user already gave an unambiguous account/opp/contact Id. Multiple account matches, or an ambiguous opp/contact within one → ask, never guess which one a call belongs to. From Step 1's result, note TaskSubtype's valid values, `<SUBJECT_VALUES>` and any `required` custom field on Task — those go in the write.
 
-**Lead instead of an account.** When the user names a lead, resolve it in place of the account (same turn as Ground Task), same one/multiple/none disambiguation. A Lead is the `WhoId` alone: a Task on a Lead takes no `WhatId`.
+**Lead instead of an account.** When the user names a lead, resolve it in place of the account (same turn as Ground Task), same one/multiple/none disambiguation. A Lead is the `WhoId` alone: a Task on a Lead takes no `WhatId`. Search the lead's name without any title, in any language ("Mr. John Gardner", "Monsieur Henri Delacroix" → `John Gardner`, `Henri Delacroix`), in either variant below.
 
 ```
 dispatch_readonly(method: "GET", url: "/services/data/v65.0/graphql",

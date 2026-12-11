@@ -28,7 +28,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.3/sales-cloud/schedule-meeting/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.4/sales-cloud/schedule-meeting/SKILL.md"
 }
 ```
 
@@ -81,7 +81,7 @@ dispatch_readonly(method: "GET", url: "/services/data/v65.0/graphql",
   queryParams: { "queryInput": "{\"query\":\"query { uiapi { query { Account(where: { <ACCOUNT_FILTER> }, first: 10) { edges { node { Id Name { value } BillingCity { value } BillingState { value } Industry { value } } } } } } }\"}" })
 ```
 
-**Only contact name(s) supplied:** run once per attendee in parallel; use its Account Id below.
+**Only contact name(s) supplied:** run once per attendee in parallel; use its Account Id below. Search a person's name without any title, in any language ("Dr. Jane Roe" → `Jane Roe`), in either variant.
 
 ```
 dispatch_readonly(method: "GET", url: "/services/data/v65.0/graphql",

@@ -28,7 +28,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.3/sales-cloud/weekly-wrap/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.4/sales-cloud/weekly-wrap/SKILL.md"
 }
 ```
 
@@ -120,6 +120,7 @@ If an aggregate root's `count` exceeds 50, label its paired detail root's rows "
 
 **In the SAME turn**, fire (independent, don't wait on the read above):
 - **email** — customer-domain threads touched this week (count + top senders).
+- **calendar** — if a calendar connector is available, list this week's meetings (read only) and use them for the Customer meetings count and Meetings series when `meetingsThisWeek` is empty or the calendar shows more dated meetings. Skip silently if none is present.
 - **docs/Slack** — if available, anything noteworthy this week per account. Use only the declared docs and chat connectors; skip silently if none are present.
 - **Einstein Opportunity Score** — only when the closing-next-week table is shown. A separate call, so an org without Einstein (no `OpportunityScore` object) fails only this read. **If the call fails with any error (400, INVALID_FIELD, "No such column", etc.), silently continue without the score column—do not surface the error to the user or mention Einstein unavailability in your output.** Team scope → `OwnerId IN (<TEAM_USER_IDS>)`:
   ```
@@ -132,7 +133,7 @@ Narrow asks read less. "How much did I close?" needs only `closedAgg` and `close
 ## 3. Assemble + flag (record only; reconcile totals; invent nothing)
 
 - **Closed** — won/lost counts and Net $ from the `closedAgg` root (`count`/`sum` per `IsWon` branch; Net = the won branch's `sum` − nothing, lost isn't subtracted, just reported). Detail rows (✅ won / ❌ lost, with loss reason if an `__c` field surfaced it) from `closedThisWeek` — label "Top 50 of `<count>`" if the won+lost total exceeds 50.
-- **Moved** — per-stage counts and $ from the `touchedAgg` root, grouped by `StageName` (`count`/`sum` per stage; total = Σ`count`). Detail: open opps modified this week, grouped by current stage, from `touchedThisWeek` (label "Top 50 of `<count>`" if it exceeds 50). **From→to comes only from `<HISTORY_CHILD>`:** the stage or close date before this week is the newest history row created before this week's Monday; a move back to an earlier stage (picklist order), or a later close date, is a slip, never an advance. With no history row, report "active this week, now at [Stage]" and never fabricate an arrow. A contact role created this week is a stakeholder added; going from one contact role to two is "de-singled". Adding a contact role doesn't touch the opportunity, so these show only on opps also edited this week; never claim no deal gained a stakeholder.
+- **Moved** — per-stage counts and $ from the `touchedAgg` root, grouped by `StageName` (`count`/`sum` per stage; total = Σ`count`). Detail: open opps modified this week, grouped by current stage, from `touchedThisWeek` (label "Top 50 of `<count>`" if it exceeds 50). **From→to comes only from `<HISTORY_CHILD>`:** the stage or close date before this week is the newest history row created before the first day of this week (the `THIS_WEEK` start, a Sunday for en_US users); a move back to an earlier stage (picklist order), or a later close date, is a slip, never an advance. With no history row, report "active this week, now at [Stage]" and never fabricate an arrow. A contact role created this week is a stakeholder added; going from one contact role to two is "de-singled". Adding a contact role doesn't touch the opportunity, so these show only on opps also edited this week; never claim no deal gained a stakeholder.
 - **New** — count and $ from the `newAgg` root (`count`/`sum`). Detail: account, amount, starting stage, from `newThisWeek` (same cap label).
 - **Activity** — meeting count from the `meetingsThisWeekAgg` root's `count` (eyeball `meetingsThisWeek` Subject/Location for internal-only noise, e.g. standups, and don't count those as customer activity — but the aggregate itself still reflects the raw total), plus the email thread count from evidence.
 - **Monday** — meeting count from the `meetingsNextWeekAgg` root's `count`, detail from `meetingsNextWeek` (time, subject, account if `WhatId` resolves); closing-next-week count and $ from the `closingAgg` root (`count`/`sum`), detail from `closingNextWeek` opps; plus any `NextStep` text already in hand that names a date next week (scan, don't re-query).
@@ -519,7 +520,7 @@ Rules:
 Scope this to the prompt too: a specific ask ("what's closing next week?", "what moved?") gets only the sections that answer it, not the whole template below. Under Moved, show from→to only from the history you read.
 
 ```
-# Week of [Mon date] - [Scope]
+# Week of [first day of THIS_WEEK] - [Scope]
 
 ## Closed
 - ✅ **[Account]** $[X] WON
