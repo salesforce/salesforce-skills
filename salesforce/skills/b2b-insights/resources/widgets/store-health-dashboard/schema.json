@@ -1,0 +1,777 @@
+{
+  "type": "object",
+  "title": "Store health dashboard",
+  "description": "Use for the full store health dashboard: next best actions, health areas, revenue, pipeline, recent orders, accounts and at-risk accounts. Store health dashboard. Format every shown value as a ready-to-display string (money in compact currency form, `$1.24M`); numbers only where a key says number. Omit a key marked optional when there is no value: its block is then not shown. Never send empty strings or placeholders.",
+  "sfdc_cms:typeClass": "sfdc_cms__block",
+  "properties": {
+    "attributes": {
+      "lightning:type": "lightning__objectType",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "subtitle",
+        "actions",
+        "health",
+        "revenue",
+        "pipeline",
+        "recentOrders",
+        "accounts",
+        "atRisk"
+      ],
+      "properties": {
+        "title": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Title",
+          "description": "`Store health`."
+        },
+        "subtitle": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Subtitle",
+          "description": "`<Store> · <Period> vs. <prior label>` (`Alpine B2B · Q3 2026 vs. Q2 2026 to date`)."
+        },
+        "actions": {
+          "lightning:type": "lightning__objectType",
+          "type": "object",
+          "title": "Actions",
+          "additionalProperties": false,
+          "required": [
+            "winBack",
+            "staleStock",
+            "approvals"
+          ],
+          "properties": {
+            "winBack": {
+              "lightning:type": "lightning__objectType",
+              "type": "object",
+              "title": "Win back",
+              "additionalProperties": false,
+              "required": [
+                "detail",
+                "prompt"
+              ],
+              "properties": {
+                "detail": {
+                  "lightning:type": "lightning__textType",
+                  "type": "string",
+                  "title": "Detail",
+                  "description": "`<N> accounts dropped 50% or more and <M> have stopped ordering.`"
+                },
+                "prompt": {
+                  "lightning:type": "lightning__textType",
+                  "type": "string",
+                  "title": "Prompt",
+                  "description": "`Which <Store> accounts are at risk in <Period> compared with <prior label>?`"
+                }
+              },
+              "description": "The win-back next best action card."
+            },
+            "staleStock": {
+              "lightning:type": "lightning__objectType",
+              "type": "object",
+              "title": "Stale stock",
+              "additionalProperties": false,
+              "required": [
+                "detail",
+                "prompt"
+              ],
+              "properties": {
+                "detail": {
+                  "lightning:type": "lightning__textType",
+                  "type": "string",
+                  "title": "Detail",
+                  "description": "`<N> of <M> stocked products haven't sold in 60 days.`"
+                },
+                "prompt": {
+                  "lightning:type": "lightning__textType",
+                  "type": "string",
+                  "title": "Prompt",
+                  "description": "`Which products with stock on hand at <Store> haven't sold in 60 days?`"
+                }
+              },
+              "description": "The stale-stock next best action card."
+            },
+            "approvals": {
+              "lightning:type": "lightning__objectType",
+              "type": "object",
+              "title": "Approvals",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "detail",
+                "prompt"
+              ],
+              "properties": {
+                "title": {
+                  "lightning:type": "lightning__textType",
+                  "type": "string",
+                  "title": "Title",
+                  "description": "`Approve <N> waiting quotes`."
+                },
+                "detail": {
+                  "lightning:type": "lightning__textType",
+                  "type": "string",
+                  "title": "Detail",
+                  "description": "`<amount> (<ISO>) is waiting on approval.`"
+                },
+                "prompt": {
+                  "lightning:type": "lightning__textType",
+                  "type": "string",
+                  "title": "Prompt",
+                  "description": "`Show the pending quotes at <Store>.`"
+                }
+              },
+              "description": "The approvals next best action card."
+            }
+          },
+          "description": "The three next best actions, from the recommendation templates only."
+        },
+        "health": {
+          "lightning:type": "lightning__objectType",
+          "type": "object",
+          "title": "Health",
+          "additionalProperties": false,
+          "required": [
+            "areas",
+            "overall"
+          ],
+          "properties": {
+            "areas": {
+              "lightning:type": "lightning__arrayType",
+              "type": "array",
+              "title": "Areas",
+              "description": "The six areas, highest score first, Unavailable last.",
+              "items": {
+                "lightning:type": "lightning__objectType",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "detail",
+                  "scoreLabel"
+                ],
+                "properties": {
+                  "name": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Name",
+                    "description": "The area: Pricing coverage, Returns, Inventory, Catalog completeness, Product momentum or Account retention."
+                  },
+                  "detail": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Detail",
+                    "description": "The area's evidence line (`1 of 34 catalog products have no price`); `Couldn't be read` when Unavailable."
+                  },
+                  "score": {
+                    "lightning:type": "lightning__numberType",
+                    "type": "number",
+                    "title": "Score",
+                    "description": "The unrounded 0-100 score. Omit when Unavailable: the meter is then not shown."
+                  },
+                  "scoreLabel": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Score label",
+                    "description": "The whole-number score (`97`); `—` when Unavailable."
+                  }
+                }
+              }
+            },
+            "overall": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Overall",
+              "description": "`Overall <score> from <k> of 6 areas; 75 or more is healthy.`"
+            }
+          },
+          "description": "The store health score and its areas."
+        },
+        "revenue": {
+          "lightning:type": "lightning__objectType",
+          "type": "object",
+          "title": "Revenue",
+          "additionalProperties": false,
+          "required": [
+            "sales",
+            "projection",
+            "aov",
+            "chart"
+          ],
+          "properties": {
+            "sales": {
+              "lightning:type": "lightning__objectType",
+              "type": "object",
+              "title": "Sales",
+              "additionalProperties": false,
+              "required": [
+                "header",
+                "value",
+                "caption"
+              ],
+              "properties": {
+                "header": {
+                  "lightning:type": "lightning__textType",
+                  "type": "string",
+                  "title": "Header",
+                  "description": "`Revenue to Date (<ISO>)`."
+                },
+                "value": {
+                  "lightning:type": "lightning__textType",
+                  "type": "string",
+                  "title": "Value",
+                  "description": "Gross product sales in compact currency form."
+                },
+                "caption": {
+                  "lightning:type": "lightning__textType",
+                  "type": "string",
+                  "title": "Caption",
+                  "description": "`<percent>% of <goal> goal` with a goal; otherwise `<N> orders`."
+                },
+                "goalPercent": {
+                  "lightning:type": "lightning__numberType",
+                  "type": "number",
+                  "title": "Goal percent",
+                  "description": "Sales as a whole-number percent (0-100, capped) of the recorded revenue goal. Omit without a goal."
+                }
+              },
+              "description": "The revenue to date tile."
+            },
+            "projection": {
+              "$ref": "#/$defs/kpiTile",
+              "lightning:type": "lightning__objectType",
+              "type": "object",
+              "title": "Projection",
+              "description": "The projected quarter-end tile. Header `Projected <Period> End`. Value `~<amount>` with the projection clause, `—` otherwise. Caption `at its pace through <as-of date>` with the projection clause; otherwise `Quarter closed`, `Month closed` or `Not projected`."
+            },
+            "gap": {
+              "$ref": "#/$defs/kpiTile",
+              "lightning:type": "lightning__objectType",
+              "type": "object",
+              "title": "Gap",
+              "description": "The gap-to-goal tile; only with a recorded goal. Header `Gap to Goal`. Value `~<amount>` short of (or `+~<amount>` over) the goal. Caption `with <N> days left`, or `Period closed` once it ended."
+            },
+            "aov": {
+              "$ref": "#/$defs/kpiTileWithChange",
+              "lightning:type": "lightning__objectType",
+              "type": "object",
+              "title": "Aov",
+              "description": "The average order value tile. Header `Avg. Order Value (<ISO>)`. Value: the average order value in compact currency form. Caption `vs. <prior label>`."
+            },
+            "chart": {
+              "lightning:type": "lightning__objectType",
+              "type": "object",
+              "title": "Chart",
+              "additionalProperties": false,
+              "required": [
+                "title",
+                "summary",
+                "caption",
+                "categories",
+                "series"
+              ],
+              "properties": {
+                "title": {
+                  "lightning:type": "lightning__textType",
+                  "type": "string",
+                  "title": "Title",
+                  "description": "`Revenue vs. goal` with a goal; otherwise `Gross product sales by month`."
+                },
+                "summary": {
+                  "lightning:type": "lightning__textType",
+                  "type": "string",
+                  "title": "Summary",
+                  "description": "One line: the to-date total and the projection or the goal (`$1.24M to date, on pace for ~$1.36M`)."
+                },
+                "caption": {
+                  "lightning:type": "lightning__textType",
+                  "type": "string",
+                  "title": "Caption",
+                  "description": "The chart's accessible caption (`Monthly gross product sales (USD).`)."
+                },
+                "categories": {
+                  "lightning:type": "lightning__arrayType",
+                  "type": "array",
+                  "title": "Categories",
+                  "description": "The SP-4 bucket labels in order (`Jul 2026`).",
+                  "items": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string"
+                  }
+                },
+                "series": {
+                  "lightning:type": "lightning__arrayType",
+                  "type": "array",
+                  "title": "Series",
+                  "description": "One to three series.",
+                  "items": {
+                    "lightning:type": "lightning__objectType",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "name",
+                      "data"
+                    ],
+                    "properties": {
+                      "name": {
+                        "lightning:type": "lightning__textType",
+                        "type": "string",
+                        "title": "Name",
+                        "description": "`Revenue to date`, `Projected` (only with the projection clause) or `Pace to <goal> goal` (only with a goal)."
+                      },
+                      "data": {
+                        "lightning:type": "lightning__arrayType",
+                        "type": "array",
+                        "title": "Data",
+                        "description": "Cumulative unrounded amounts, one per category.",
+                        "items": {
+                          "lightning:type": "lightning__numberType",
+                          "type": "number"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "description": "The monthly gross product sales chart."
+            }
+          },
+          "description": "`gap` is optional: only with a recorded goal."
+        },
+        "pipeline": {
+          "lightning:type": "lightning__objectType",
+          "type": "object",
+          "title": "Pipeline",
+          "additionalProperties": false,
+          "required": [
+            "summary",
+            "max",
+            "bands",
+            "legend"
+          ],
+          "properties": {
+            "summary": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Summary",
+              "description": "`<amount> (<ISO>) across <N> orders and quotes`; `Couldn't be read` when Unavailable."
+            },
+            "max": {
+              "lightning:type": "lightning__numberType",
+              "type": "number",
+              "title": "Max",
+              "description": "The unrounded open pipeline amount; `1` when it is `0` or Unavailable."
+            },
+            "bands": {
+              "lightning:type": "lightning__arrayType",
+              "type": "array",
+              "title": "Bands",
+              "description": "One segment per legend slot with an amount above 0, in legend order; `[]` when `0` or Unavailable.",
+              "items": {
+                "lightning:type": "lightning__objectType",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "from",
+                  "to",
+                  "variant",
+                  "label"
+                ],
+                "properties": {
+                  "from": {
+                    "lightning:type": "lightning__numberType",
+                    "type": "number",
+                    "title": "From",
+                    "description": "The amount before this slot."
+                  },
+                  "to": {
+                    "lightning:type": "lightning__numberType",
+                    "type": "number",
+                    "title": "To",
+                    "description": "`from` plus the slot's unrounded amount."
+                  },
+                  "variant": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Variant",
+                    "enum": [
+                      "success",
+                      "warning",
+                      "error",
+                      "info",
+                      "muted"
+                    ],
+                    "description": "The slot's fixed tint (Awaiting approval always `success`), not a rating."
+                  },
+                  "label": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Label",
+                    "description": "The slot's name."
+                  }
+                }
+              }
+            },
+            "legend": {
+              "lightning:type": "lightning__arrayType",
+              "type": "array",
+              "title": "Legend",
+              "description": "The legend slots; `[]` when `0` or Unavailable.",
+              "items": {
+                "lightning:type": "lightning__objectType",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "color",
+                  "amount",
+                  "count"
+                ],
+                "properties": {
+                  "name": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Name",
+                    "description": "`Awaiting approval`, then up to three order statuses by amount, largest first; past three, the two largest then `Other`."
+                  },
+                  "color": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Color",
+                    "enum": [
+                      "success",
+                      "warning",
+                      "error",
+                      "info",
+                      "muted"
+                    ],
+                    "description": "The same tint as its band."
+                  },
+                  "amount": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Amount",
+                    "description": "Compact currency (`$52K`)."
+                  },
+                  "count": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Count",
+                    "description": "`<N> quotes` or `<N> orders`."
+                  }
+                }
+              }
+            }
+          },
+          "description": "The open pipeline strip and its legend."
+        },
+        "recentOrders": {
+          "lightning:type": "lightning__objectType",
+          "type": "object",
+          "title": "Recent orders",
+          "additionalProperties": false,
+          "required": [
+            "rows"
+          ],
+          "properties": {
+            "rows": {
+              "lightning:type": "lightning__arrayType",
+              "type": "array",
+              "title": "Rows",
+              "description": "The first 5 orders from the store-wide list, newest first; `[]` with none.",
+              "items": {
+                "lightning:type": "lightning__objectType",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "account",
+                  "items",
+                  "ordered",
+                  "total"
+                ],
+                "properties": {
+                  "account": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Account",
+                    "description": "The account name."
+                  },
+                  "items": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Items",
+                    "description": "The Items cell as in the text; `\"\"` when blank."
+                  },
+                  "ordered": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Ordered",
+                    "description": "The locale date and time."
+                  },
+                  "total": {
+                    "lightning:type": "lightning__objectType",
+                    "type": "object",
+                    "title": "Total",
+                    "additionalProperties": false,
+                    "required": [
+                      "value",
+                      "display"
+                    ],
+                    "properties": {
+                      "value": {
+                        "lightning:type": "lightning__numberType",
+                        "type": "number",
+                        "title": "Value",
+                        "description": "The order total including tax and shipping."
+                      },
+                      "display": {
+                        "lightning:type": "lightning__textType",
+                        "type": "string",
+                        "title": "Display",
+                        "description": "Whole dollars (`$1,285`)."
+                      }
+                    },
+                    "description": "The order total: a number to sort by and its display text."
+                  }
+                }
+              }
+            },
+            "summary": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Summary",
+              "description": "`Showing <shown> of <N> orders · <shown total> total · <avg> avg. order`, `<shown total>` the sum of the shown rows' order totals and `<avg>` that sum ÷ `<shown>`, both in whole dollars."
+            },
+            "empty": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Empty",
+              "description": "`No visible orders were placed on <Store> in the last 24 hours.`"
+            }
+          },
+          "description": "`summary` with rows, `empty` with none."
+        },
+        "accounts": {
+          "lightning:type": "lightning__objectType",
+          "type": "object",
+          "title": "Accounts",
+          "additionalProperties": false,
+          "required": [
+            "active",
+            "new",
+            "repeat",
+            "atRisk"
+          ],
+          "properties": {
+            "active": {
+              "$ref": "#/$defs/kpiTileWithChange",
+              "lightning:type": "lightning__objectType",
+              "type": "object",
+              "title": "Active",
+              "description": "The active accounts tile. Header `Active Accounts`. Value: active accounts as a locale integer. Caption `vs. <prior label>`."
+            },
+            "new": {
+              "$ref": "#/$defs/kpiTile",
+              "lightning:type": "lightning__objectType",
+              "type": "object",
+              "title": "New",
+              "description": "The new accounts tile. Header `New This <Period>`. Value: new accounts as a locale integer. Caption `First order in <Period>`."
+            },
+            "repeat": {
+              "$ref": "#/$defs/kpiTile",
+              "lightning:type": "lightning__objectType",
+              "type": "object",
+              "title": "Repeat",
+              "description": "The repeat buyers tile. Header `Repeat Buyers`. Value: the share of active accounts with 2 or more orders, whole-number percent. Caption `Ordered more than once`."
+            },
+            "atRisk": {
+              "$ref": "#/$defs/kpiTile",
+              "lightning:type": "lightning__objectType",
+              "type": "object",
+              "title": "At risk",
+              "description": "The at-risk accounts tile. Header `At Risk`. Value: at-risk accounts as a locale integer. Caption `<amount> in annual spend`."
+            }
+          },
+          "description": "The account tiles."
+        },
+        "atRisk": {
+          "lightning:type": "lightning__objectType",
+          "type": "object",
+          "title": "At risk",
+          "additionalProperties": false,
+          "required": [
+            "accounts",
+            "shown"
+          ],
+          "properties": {
+            "accounts": {
+              "lightning:type": "lightning__arrayType",
+              "type": "array",
+              "title": "Accounts",
+              "description": "Up to 3 at-risk accounts, largest drop first; `[]` with none.",
+              "items": {
+                "lightning:type": "lightning__objectType",
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "name",
+                  "change",
+                  "daysText",
+                  "yearSpend",
+                  "profilePrompt"
+                ],
+                "properties": {
+                  "name": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Name",
+                    "description": "The account name."
+                  },
+                  "change": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Change",
+                    "description": "`Sales down <N>% vs. <prior label>`."
+                  },
+                  "spend": {
+                    "lightning:type": "lightning__arrayType",
+                    "type": "array",
+                    "title": "Spend",
+                    "description": "Optional monthly spend over the last 12 months, oldest first (2 or more points); omit to hide the sparkline.",
+                    "items": {
+                      "lightning:type": "lightning__numberType",
+                      "type": "number"
+                    }
+                  },
+                  "spendLabel": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Spend label",
+                    "description": "The sparkline's accessible label (`Monthly spend, last 12 months`); only with `spend`."
+                  },
+                  "daysText": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Days text",
+                    "description": "`<N> days since last order (usually <M>)`, `<M>` being AH-4's usual days between orders; `<N> days since last order` when that is blank (`1 day since last order`)."
+                  },
+                  "reason": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Reason",
+                    "description": "Optional: `Stopped ordering <product>`."
+                  },
+                  "yearSpend": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Year spend",
+                    "description": "AH-4's last 12 months sales in compact currency form; `—` when blank."
+                  },
+                  "profilePrompt": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "title": "Profile prompt",
+                    "description": "`Tell me about <Account>.`"
+                  }
+                }
+              }
+            },
+            "shown": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Shown",
+              "description": "`Showing <shown> of <N> at-risk accounts.`; `No accounts are at risk.` with none."
+            }
+          },
+          "description": "The at-risk accounts list."
+        }
+      }
+    }
+  },
+  "$defs": {
+    "kpiTile": {
+      "lightning:type": "lightning__objectType",
+      "type": "object",
+      "title": "KPI tile",
+      "description": "A KPI tile: a label, a figure and a caption.",
+      "additionalProperties": false,
+      "required": [
+        "header",
+        "value",
+        "caption"
+      ],
+      "properties": {
+        "header": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Header",
+          "description": "The tile's label, in capitals."
+        },
+        "value": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Value",
+          "description": "The tile's figure, ready to display."
+        },
+        "caption": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Caption",
+          "description": "The line under the figure."
+        }
+      }
+    },
+    "kpiTileWithChange": {
+      "lightning:type": "lightning__objectType",
+      "type": "object",
+      "title": "KPI tile with change",
+      "description": "A KPI tile with a change against the prior period.",
+      "additionalProperties": false,
+      "required": [
+        "header",
+        "value",
+        "caption",
+        "change",
+        "changeVariant"
+      ],
+      "properties": {
+        "header": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Header",
+          "description": "The tile's label, in capitals."
+        },
+        "value": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Value",
+          "description": "The tile's figure, ready to display."
+        },
+        "caption": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Caption",
+          "description": "The line under the figure."
+        },
+        "change": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Change",
+          "description": "`↑ 6%`, `↓ 4%`, `→ Flat` or `No baseline`."
+        },
+        "changeVariant": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Change variant",
+          "enum": [
+            "success",
+            "error",
+            "secondary"
+          ],
+          "description": "`success` for a rise, `error` for a fall, `secondary` for flat or no baseline."
+        }
+      }
+    }
+  }
+}

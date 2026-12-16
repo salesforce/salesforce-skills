@@ -1,0 +1,180 @@
+{
+  "type": "object",
+  "title": "Free sample added",
+  "description": "Use after step 8v, once the free-sample line is verified on the quote. Format every shown value as a ready-to-display string; numbers only where a key says number. Omit a key marked optional when there is no value: its block is then not shown. Never send empty strings or placeholders.",
+  "sfdc_cms:typeClass": "sfdc_cms__block",
+  "properties": {
+    "attributes": {
+      "lightning:type": "lightning__objectType",
+      "additionalProperties": false,
+      "required": [
+        "quoteNumber",
+        "lineNumber",
+        "addedRows",
+        "totalsRows"
+      ],
+      "properties": {
+        "quoteNumber": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Quote number",
+          "description": "Quote.QuoteNumber."
+        },
+        "lineNumber": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Line number",
+          "description": "LineNumber of the new QuoteLineItem from the 8v re-read."
+        },
+        "addedRows": {
+          "lightning:type": "lightning__arrayType",
+          "type": "array",
+          "title": "Added item",
+          "description": "The line step 8 created, re-read in 8v.",
+          "minItems": 1,
+          "items": {
+            "lightning:type": "lightning__objectType",
+            "type": "object",
+            "description": "One quote line.",
+            "additionalProperties": false,
+            "required": [
+              "product",
+              "qty",
+              "list",
+              "discount",
+              "total"
+            ],
+            "properties": {
+              "product": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "Product2.Name, shortened past 40 characters."
+              },
+              "family": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "Product2.Family. Omit when blank."
+              },
+              "qty": {
+                "lightning:type": "lightning__numberType",
+                "type": "number",
+                "description": "Quantity."
+              },
+              "list": {
+                "lightning:type": "lightning__objectType",
+                "type": "object",
+                "description": "Quantity × UnitPrice as {value, display}: the raw number and the same `$1,234.56` string as the headline figures (store currency, cents always).",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "display"
+                ],
+                "properties": {
+                  "value": {
+                    "lightning:type": "lightning__numberType",
+                    "type": "number",
+                    "description": "Raw amount, for sorting."
+                  },
+                  "display": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "description": "The amount as shown, `$1,234.56` in store currency."
+                  }
+                }
+              },
+              "discount": {
+                "lightning:type": "lightning__numberType",
+                "type": "number",
+                "description": "Discount percent 0–100 (100 for a free sample)."
+              },
+              "total": {
+                "lightning:type": "lightning__objectType",
+                "type": "object",
+                "description": "TotalPrice as {value, display}: the raw number and the same `$1,234.56` string as the headline figures (store currency, cents always).",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "display"
+                ],
+                "properties": {
+                  "value": {
+                    "lightning:type": "lightning__numberType",
+                    "type": "number",
+                    "description": "Raw amount, for sorting."
+                  },
+                  "display": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "description": "The amount as shown, `$1,234.56` in store currency."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "totalsRows": {
+          "lightning:type": "lightning__arrayType",
+          "type": "array",
+          "title": "Totals",
+          "description": "Before (pre-image) vs after (8v re-read) for Line items, List subtotal, Promotional discount and Grand total.",
+          "minItems": 1,
+          "items": {
+            "lightning:type": "lightning__objectType",
+            "type": "object",
+            "description": "One figure.",
+            "additionalProperties": false,
+            "required": [
+              "figure",
+              "before",
+              "after",
+              "change"
+            ],
+            "properties": {
+              "figure": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "`Line items`, `List subtotal`, `Promotional discount` or `Grand total`."
+              },
+              "before": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "Value before, as displayed."
+              },
+              "after": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "Value after, as displayed."
+              },
+              "change": {
+                "lightning:type": "lightning__objectType",
+                "type": "object",
+                "description": "The change badge.",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "badgeVariant"
+                ],
+                "properties": {
+                  "value": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "description": "The signed delta (`+1`, `+$42.00`) or `No change`."
+                  },
+                  "badgeVariant": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "description": "`info` for a delta, `success` for `No change`.",
+                    "enum": [
+                      "info",
+                      "success"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

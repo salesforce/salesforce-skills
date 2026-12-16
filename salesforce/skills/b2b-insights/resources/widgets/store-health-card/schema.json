@@ -1,0 +1,226 @@
+{
+  "type": "object",
+  "title": "Store health card",
+  "description": "Use for the store health card: one store's gross product sales, open pipeline and last-24-hours orders, with its projection and goal when known. Store health card. Format every value as a ready-to-display string; money in compact currency form (`$1.24M`, `$310K`). Omit `projection` and `revenue.goalPercent` when the answer has no projection or goal: their blocks are then not shown. Never send empty strings or placeholders.",
+  "sfdc_cms:typeClass": "sfdc_cms__block",
+  "properties": {
+    "attributes": {
+      "lightning:type": "lightning__objectType",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "subtitle",
+        "revenue",
+        "pipeline",
+        "recentOrders",
+        "changeMetric",
+        "dashboardPrompt"
+      ],
+      "properties": {
+        "title": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Title",
+          "description": "`Store health`."
+        },
+        "subtitle": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Subtitle",
+          "description": "`<Store> · <Period>, <window start> to <as-of date>` (`Alpine B2B · Q3 2026, 7/1/2026 to 9/22/2026`)."
+        },
+        "revenue": {
+          "lightning:type": "lightning__objectType",
+          "type": "object",
+          "title": "Revenue",
+          "additionalProperties": false,
+          "required": [
+            "header",
+            "value",
+            "caption"
+          ],
+          "properties": {
+            "header": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Header",
+              "description": "`Gross Product Sales (<ISO>)`."
+            },
+            "value": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Value",
+              "description": "Gross product sales in compact currency form."
+            },
+            "goalPercent": {
+              "lightning:type": "lightning__numberType",
+              "type": "number",
+              "title": "Goal percent",
+              "description": "Sales as a whole-number percent (0-100, capped at 100) of the merchant's recorded revenue goal. Omit when no goal is recorded."
+            },
+            "caption": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Caption",
+              "description": "`<percent>% of <goal> goal` with a goal; otherwise `<N> orders`, distinct orders as a locale integer."
+            }
+          },
+          "description": "The gross product sales tile."
+        },
+        "projection": {
+          "lightning:type": "lightning__objectType",
+          "type": "object",
+          "title": "Projection",
+          "additionalProperties": false,
+          "required": [
+            "header",
+            "value",
+            "caption"
+          ],
+          "description": "Only when the Note has the SP-4 projection clause (a month or quarter still running on the as-of date).",
+          "properties": {
+            "header": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Header",
+              "description": "`Projected Sales, at the Current Pace`: the period's run rate through the as-of date."
+            },
+            "value": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Value",
+              "description": "`~<amount>` in compact currency form."
+            },
+            "caption": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Caption",
+              "description": "`~<amount> short of the <goal> goal` or `~<amount> over the <goal> goal` with a goal; otherwise `By <last day of the period>`."
+            }
+          }
+        },
+        "pipeline": {
+          "lightning:type": "lightning__objectType",
+          "type": "object",
+          "title": "Pipeline",
+          "additionalProperties": false,
+          "required": [
+            "header",
+            "value",
+            "caption"
+          ],
+          "properties": {
+            "header": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Header",
+              "description": "`Open Pipeline (<ISO>)`."
+            },
+            "value": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Value",
+              "description": "The open pipeline in compact currency form; `$0` with none; `—` when Unavailable."
+            },
+            "caption": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Caption",
+              "description": "`<N> orders`, the open orders and pending quotes counted (`0 orders` with none); `Couldn't be read` when Unavailable."
+            }
+          },
+          "description": "The open pipeline tile."
+        },
+        "recentOrders": {
+          "lightning:type": "lightning__objectType",
+          "type": "object",
+          "title": "Recent orders",
+          "additionalProperties": false,
+          "required": [
+            "header",
+            "value",
+            "caption"
+          ],
+          "properties": {
+            "header": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Header",
+              "description": "`Orders, Last 24 Hours`."
+            },
+            "value": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Value",
+              "description": "The last-24-hours order count as a locale integer (`0` with none); `—` when Unavailable."
+            },
+            "caption": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Caption",
+              "description": "`<amount> avg. order`, the average order total in compact currency form; `No orders` with none; `Couldn't be read` when Unavailable."
+            }
+          },
+          "description": "The last-24-hours orders tile."
+        },
+        "changeMetric": {
+          "lightning:type": "lightning__objectType",
+          "type": "object",
+          "title": "Change metric",
+          "additionalProperties": false,
+          "required": [
+            "header",
+            "value",
+            "change",
+            "changeVariant",
+            "caption"
+          ],
+          "description": "Conversion (orders over visits) when Data Cloud records store traffic; otherwise average order value.",
+          "properties": {
+            "header": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Header",
+              "description": "`Conversion (Orders/Visits)` or `Average Order Value (<ISO>)`."
+            },
+            "value": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Value",
+              "description": "Conversion as a one-decimal percent (`2.8%`), or average order value in compact currency form (`$349`)."
+            },
+            "change": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Change",
+              "description": "The change from the whole previous period for average order value, from the prior range for conversion: `↑ 6%`, `↓ 4%`, `→ Flat`, or `No baseline`."
+            },
+            "changeVariant": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Change variant",
+              "enum": [
+                "success",
+                "error",
+                "secondary"
+              ],
+              "description": "`success` for a rise, `error` for a fall, `secondary` for flat or no baseline."
+            },
+            "caption": {
+              "lightning:type": "lightning__textType",
+              "type": "string",
+              "title": "Caption",
+              "description": "`vs. <previous period>`, the year left out when it is the window's year (`vs. Q2`, `vs. Q4 2025`); for conversion, `vs. <prior label>`."
+            }
+          }
+        },
+        "dashboardPrompt": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Dashboard prompt",
+          "description": "`Show the store health dashboard for <Store>.`"
+        }
+      }
+    }
+  }
+}

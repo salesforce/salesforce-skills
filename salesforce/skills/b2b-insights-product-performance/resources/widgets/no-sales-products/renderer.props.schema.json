@@ -1,0 +1,100 @@
+{
+  "$comment": "Props for the PP-6 products with no sales widget (no-sales-products.renderer.json). It presents the PP-6 answer with a short title over a store and period subtitle, then every row in the text answer's order with the #, Product and Last Sale columns, then the Note and recommendations. The summary sentence is left out of the widget.",
+  "props": {
+    "title": {
+      "description": "Short widget title, `Products with no sales`.",
+      "type": "string",
+      "example": "Products with no sales"
+    },
+    "subtitle": {
+      "description": "`<Store> · <Period>`, the period as in the title.",
+      "type": "string",
+      "example": "Alpine B2B · Last 60 days"
+    },
+    "rows": {
+      "description": "Every PP-6 row in the answer's order, name A–Z (at most 25). `rank` is the # column, `product` the product name as in the table and `lastSale` the Last Sale date as in the table (`7/27/2026`). No `_tone` or `_status`: Cowork lays out the Status column they add only on the rows that carry them.",
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rank": {
+            "type": "number"
+          },
+          "product": {
+            "type": "string"
+          },
+          "lastSale": {
+            "type": "string"
+          }
+        }
+      },
+      "example": [
+        {
+          "rank": 1,
+          "product": "Alpine Supply Drink Green Tea Pre 0.5L PET - 6 pack",
+          "lastSale": "7/27/2026"
+        },
+        {
+          "rank": 2,
+          "product": "Alpine Supply Post Eco Pod, Tart Cherry",
+          "lastSale": "3/21/2026"
+        },
+        {
+          "rank": 3,
+          "product": "BigfootBar Blueberry/Pistacio Paleo, 2oz bar - 24 pack",
+          "lastSale": "8/5/2026"
+        },
+        {
+          "rank": 4,
+          "product": "GoBar Cranberry Hi Protein, 2oz - 6 pack",
+          "lastSale": "8/21/2025"
+        },
+        {
+          "rank": 5,
+          "product": "GoBar Cranberry Vegan, 2oz - 6 pack",
+          "lastSale": "4/4/2026"
+        },
+        {
+          "rank": 6,
+          "product": "GoBar Green Tea Hi Protein, 2oz - 6 pack",
+          "lastSale": "1/11/2026"
+        },
+        {
+          "rank": 7,
+          "product": "GoBar Tart Cherry Hi Protein, 2oz - 6 pack",
+          "lastSale": "10/11/2025"
+        },
+        {
+          "rank": 8,
+          "product": "GoGoo Blueberry Caffeinated, 1oz - 6 pack",
+          "lastSale": "8/10/2026"
+        },
+        {
+          "rank": 9,
+          "product": "GoGoo Chai Caffeinated, 1oz - 6 pack",
+          "lastSale": "8/10/2026"
+        },
+        {
+          "rank": 10,
+          "product": "GoGoo Tart Cherry Caffeinated, 1oz - 6 pack",
+          "lastSale": "8/10/2026"
+        },
+        {
+          "rank": 11,
+          "product": "GoGoo Tart Cherry Non-Caffeinated, 1oz - 6 pack",
+          "lastSale": "8/10/2026"
+        }
+      ]
+    },
+    "note": {
+      "description": "The PP-6 Note as one paragraph: freshness, the period range, the history start and the never-sold sentence, then the shipping clause when it applies.",
+      "type": "string",
+      "example": "The data goes through 10/18/2026, so orders from 10/19 aren't included yet. The last 60 days are 8/21/2026 to 10/19/2026. Order history starts 10/10/2023. Products never sold in this store are not listed."
+    },
+    "recommendations": {
+      "description": "Markdown: the PP-6 audience bullet, then the edit line. `No products to target.` when the list is empty.",
+      "type": "string",
+      "example": "- The 11 products above: a product-specific trial or cross-sell offer for 45 days. Each sold earlier in Alpine B2B but had no sales in the last 60 days. Discount type and value, eligibility and budget are not set; these terms are unconfirmed.\n\nYou can add or remove products, or change the offer, before I draft it."
+    }
+  }
+}

@@ -1,0 +1,90 @@
+{
+  "type": "object",
+  "title": "Pending quotes",
+  "description": "Use for the pending-quotes list after step 3 / 3b / 3c: one card per quote on page 1, in query order. Format every shown value as a ready-to-display string; numbers only where a key says number. Omit a key marked optional when there is no value: its block is then not shown. Never send empty strings or placeholders.",
+  "sfdc_cms:typeClass": "sfdc_cms__block",
+  "properties": {
+    "attributes": {
+      "lightning:type": "lightning__objectType",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "subtitle",
+        "quotes"
+      ],
+      "properties": {
+        "title": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Title",
+          "description": "`Pending quotes` (or the filter the merchant asked for, e.g. `Quotes expiring this week`)."
+        },
+        "subtitle": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Subtitle",
+          "description": "`<org or account> · <sum of GrandTotal> across <N> buyer accounts`."
+        },
+        "quotes": {
+          "lightning:type": "lightning__arrayType",
+          "type": "array",
+          "title": "Quotes",
+          "description": "Page-1 quotes in query order. At least one: with none, answer in text instead.",
+          "minItems": 1,
+          "items": {
+            "lightning:type": "lightning__objectType",
+            "type": "object",
+            "description": "One quote.",
+            "additionalProperties": false,
+            "required": [
+              "number",
+              "url",
+              "buyer",
+              "expiry",
+              "total",
+              "status",
+              "expired"
+            ],
+            "properties": {
+              "number": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "Quote.QuoteNumber."
+              },
+              "url": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "`https://<instanceUrl>/lightning/r/Quote/<Quote.Id>/view`."
+              },
+              "buyer": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "Buyer account (QuoteAccount.Name when present, else Account.Name), shortened past 40 characters."
+              },
+              "expiry": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "`Expires <Mon D>`, `Expired <Mon D>` when expired, or `No expiry` when ExpirationDate is blank."
+              },
+              "total": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "Quote.GrandTotal as `$1,234.56` in store currency."
+              },
+              "status": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "Quote.Status as stored."
+              },
+              "expired": {
+                "lightning:type": "lightning__booleanType",
+                "type": "boolean",
+                "description": "true when ExpirationDate < today and Status is not decided (Approved, Rejected, Accepted, Denied); adds the Expired badge."
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
