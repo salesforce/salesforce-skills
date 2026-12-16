@@ -1,5 +1,5 @@
 <title>Sales Engagement Library</title>
-<meta name="selib-version" content="1.0.0">
+<meta name="selib-version" content="1.1.2">
 <style>
 :root{color-scheme:light dark;
   --font:"Salesforce Sans","SF Pro Text",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
@@ -250,18 +250,18 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 </style>
 <div class="page"><div class="shell">
   <div class="hdr">
-    <div class="hdr__top"><h1 class="title">Sales Engagement Library</h1><span class="hdr__side"><span class="updated" id="updated"></span><button class="iconbtn refresh" id="refresh" title="Pull the latest cadences, templates and call scripts from Salesforce"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg><span>Refresh</span></button></span></div>
+    <div class="hdr__top"><h1 class="title" data-l="title">Sales Engagement Library</h1><span class="hdr__side"><span class="updated" id="updated"></span><button class="iconbtn refresh" id="refresh" data-l-title="refreshTip" title="Pull the latest cadences, templates and call scripts from Salesforce"><svg class="i" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg><span>Refresh</span></button></span></div>
   </div>
   <div class="controls">
     <label class="search"><svg class="i" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
-      <input id="q" type="search" placeholder="Search names, subjects, descriptions, steps…" autocomplete="off"></label>
-    <div class="seg" role="group" aria-label="Owner"><button data-act="owner" data-v="all">All</button><button data-act="owner" data-v="mine" title="Items where you are the Salesforce record owner">Owned by me</button></div>
-    <div class="seg" role="group" aria-label="Layout"><button data-act="layout" data-v="grid">Grid</button><button data-act="layout" data-v="list">List</button></div>
+      <input id="q" type="search" data-l-placeholder="searchPlaceholder" placeholder="Search names, subjects, descriptions, steps…" autocomplete="off"></label>
+    <div class="seg" role="group" aria-label="Owner" data-l-aria-label="ownerGroup"><button data-act="owner" data-v="all" data-l="ownerAll">All</button><button data-act="owner" data-v="mine" data-l="ownerMine" data-l-title="ownerMineTip" title="Items where you are the Salesforce record owner">Owned by me</button></div>
+    <div class="seg" role="group" aria-label="Layout" data-l-aria-label="layoutGroup"><button data-act="layout" data-v="grid" data-l="layoutGrid">Grid</button><button data-act="layout" data-v="list" data-l="layoutList">List</button></div>
   </div>
   <div class="tabs" role="tablist" id="tabs"></div>
   <div class="filters" id="filters"></div>
   <div id="notice"></div>
-  <div class="listwrap" id="canvas"><div class="state">Loading from Salesforce…</div></div>
+  <div class="listwrap" id="canvas"><div class="state" data-l="loading">Loading from Salesforce…</div></div>
   <div class="foot" id="foot"></div>
 </div></div>
 <div class="scrim" id="scrim" data-act="close"></div>
@@ -270,9 +270,36 @@ svg.i{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-l
 
 <!-- LIBRARY STATE: written by the cadence skill's library.py on every update. Carries Proposed cadences, removals, recorded auto-enroll rules, what to open next, and a refresh marker. The page merges it into this browser's saved copy, so entries written by earlier chats are kept. Salesforce refreshes never touch it. -->
 <script id="selib-state" type="application/json">__SELIB_STATE__</script>
+<!-- LIBRARY LABELS: every fixed text on the page, written by library.py from library-labels.json (English) and, for a rep who writes in another language, the skill's translations. -->
+<script id="selib-labels" type="application/json">__SELIB_LABELS__</script>
 <script>
 (() => {
 const MCP_SERVER = "__SELIB_SERVER__", MCP_TOOL = "dispatch_readonly";
+/* ---------- Labels ---------- */
+// Every fixed text comes from the labels block (English unless the skill translated it). A missing or blank key shows its key name.
+const L10N = (() => { try { const x = JSON.parse(document.getElementById("selib-labels").textContent); return x && typeof x === "object" ? x : {}; } catch { return {}; } })();
+const LANG = typeof L10N.lang === "string" && /^[A-Za-z]{2,3}([-_][A-Za-z0-9]{2,8})*$/.test(L10N.lang) ? L10N.lang.replace(/_/g, "-") : undefined;
+const LBL = L10N.labels && typeof L10N.labels === "object" ? L10N.labels : {};
+const fill = (s, v, f) => v ? s.replace(/\{(\w+)\}/g, (m, k) => k in v ? f(v[k]) : m) : s;
+const lbl = k => typeof LBL[k] === "string" && LBL[k].trim() ? LBL[k] : k;
+const t = (k, v) => fill(lbl(k), v, String);                                  // plain text (textContent, prompts)
+const th = (k, v) => fill(esc(lbl(k)), v, String);                            // HTML: the label is escaped, values are HTML already
+const num = n => Number(n || 0).toLocaleString(LANG);
+let _pr = null; try { _pr = new Intl.PluralRules(LANG || "en"); } catch {}
+const tn = (k, n, v = {}) => { const c = _pr ? _pr.select(n) : (n === 1 ? "one" : "other"); const key = typeof LBL[`${k}_${c}`] === "string" ? `${k}_${c}` : `${k}_other`; return t(key, { ...v, n: num(n) }); };
+const listOf = (a, type) => { if (a.length < 2) return a[0] || ""; if (LANG && Intl.ListFormat) { try { return new Intl.ListFormat(LANG, { type }).format(a); } catch {} } return a.slice(0, -1).join(", ") + (type === "conjunction" ? " and " : " or ") + a[a.length - 1]; };
+const STATE_KEY = { Active:"stateActive", Draft:"stateDraft", Inactive:"stateInactive", Proposed:"stateProposed" };
+const stateLabel = s => STATE_KEY[s] ? t(STATE_KEY[s]) : (s || "");
+const TRACK_STD = { Positive:"trackPositive", Negative:"trackNegative" };
+const trackName = tr => tr.name ?? String(tr.title || "").replace(/ track$/, "");
+const trackTitle = (key, name) => key === "main" ? t("trackMain") : TRACK_STD[name] ? t(TRACK_STD[name]) : t("trackNamed", { name });
+const trackTab = (key, name) => key === "main" ? t("trackMainTab") : TRACK_STD[name] ? t(TRACK_STD[name] + "Tab") : name;
+function applyStatic(){
+  if (LANG) document.documentElement.lang = LANG;
+  document.title = t("title");
+  document.querySelectorAll("[data-l]").forEach(n => { n.textContent = t(n.dataset.l); });
+  for (const a of ["title", "placeholder", "aria-label"]) document.querySelectorAll(`[data-l-${a}]`).forEach(n => n.setAttribute(a, t(n.getAttribute(`data-l-${a}`))));
+}
 let _mcpP = null; const getMcp = async () => { _mcpP ||= (window.claude?.use ? window.claude.use("mcp") : Promise.resolve(null)); const m = await _mcpP; if (!m) _mcpP = null; return m; }; // a missing connector is retried on the next call, so allowing it and pressing Refresh works
 // The org's latest API version, read once from /services/data/ (never pinned here).
 let _apiP = null;
@@ -281,7 +308,7 @@ const api = () => (_apiP ||= call({ url: "/services/data/", method: "GET" }).the
   if (Array.isArray(b) && b.length) return path(b.map(x => String(x.version)).sort((x, y) => parseFloat(y) - parseFloat(x))[0]);
   const m = JSON.stringify(b || {}).match(/\/services\/data\/v(\d+\.\d+)/);
   if (m) return path(m[1]);
-  throw new Error("Couldn't read the org's API version from Salesforce.");
+  throw new Error(t("errApiVersion"));
 }).catch(e => { _apiP = null; throw e; }));
 const CACHE_KEY = "selib:data:v5", BODY_KEY = "selib:bodies:v1", STALE_MS = 4*3600e3, FULL_MS = 7*24*3600e3;
 /* Large data (the Salesforce mirror and template bodies) lives in IndexedDB, which has a far larger quota than
@@ -316,7 +343,7 @@ const P = {
   mailSpark:'<rect x="2" y="8" width="15" height="12" rx="2"/><path d="m17 10.5-7.5 4.5L2 10.5"/><path d="M19.5 1.5l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9z"/>'
 };
 const svg = k => `<svg class="i" viewBox="0 0 24 24">${P[k]}</svg>`;
-const KIND = { e:["Email","mail"], a:["Auto-send email","mail"], c:["Call","phone"], g:["Agentforce","spark"], w:["Screen flow","flow"], x:["Task","task"], l:["LinkedIn connection request","linkConnect"], m:["LinkedIn InMail","linkMail"], ae:["Agentforce-assisted email","mailSpark"] };
+const KIND = { e:[t("kindEmail"),"mail"], a:[t("kindAutoEmail"),"mail"], c:[t("kindCall"),"phone"], g:[t("kindAgentforce"),"spark"], w:[t("kindScreenFlow"),"flow"], x:[t("kindTask"),"task"], l:[t("kindLinkedInConnection"),"linkConnect"], m:[t("kindLinkedInMail"),"linkMail"], ae:[t("kindAgentEmail"),"mailSpark"] };
 const ic = (k, extra="") => `<span class="ic" data-k="${k}" ${extra}>${svg(KIND[k]?.[1] || (k==="cad"?"eng":"task"))}</span>`;
 const TYPE2K = { SendAnEmail:"e", AutoSendAnEmail:"a", MakeACall:"c", Copilot:"g", PlatformScreenFlow:"w", LinkedInConnection:"l", LinkedInMail:"m" };
 const STATE_TONE = { Active:"ok", Draft:"neutral", Inactive:"warn", Proposed:"warn" };
@@ -339,10 +366,11 @@ const LOCAL = (() => {
 let UNSAVED = Object.values(LOCAL.entries);
 
 /* ---------- Formatting ---------- */
-const fmtDate = s => s ? new Date(s).toLocaleDateString(undefined,{month:"short",day:"numeric",year:"numeric"}) : "—";
-const fmtTime = m => { if (m == null) return ""; const h = Math.floor(m/60), mm = String(m%60).padStart(2,"0"); return `${(h%12)||12}:${mm} ${h<12?"AM":"PM"}`; };
-const ago = t => { const s = (Date.now()-t)/1000; if (s < 60) return "just now"; if (s < 3600) return `${Math.round(s/60)} min ago`; if (s < 86400) return `${Math.round(s/3600)} hr ago`; return fmtDate(t); };
-const plural = (n, a, b) => `${n} ${n===1?a:(b||a+"s")}`;
+const fmtDate = s => s ? new Date(s).toLocaleDateString(LANG,{month:"short",day:"numeric",year:"numeric"}) : "—";
+const fmtTime = m => { if (m == null) return ""; const h = Math.floor(m/60), mm = String(m%60).padStart(2,"0");
+  if (LANG) { try { return new Intl.DateTimeFormat(LANG, { hour:"numeric", minute:"2-digit", timeZone:"UTC" }).format(Date.UTC(2000, 0, 1, h, m % 60)); } catch {} }
+  return `${(h%12)||12}:${mm} ${h<12?"AM":"PM"}`; };
+const ago = ts => { const s = (Date.now()-ts)/1000; if (s < 60) return t("justNow"); if (s < 3600) return t("minAgo", { n: num(Math.round(s/60)) }); if (s < 86400) return t("hrAgo", { n: num(Math.round(s/3600)) }); return fmtDate(ts); };
 function htmlToText(html){
   if (!html) return null;
   let s = String(html).replace(/\s+/g," ").replace(/<img[^>]*>/gi,"[Image]").replace(/<br\s*\/?>/gi,"\n").replace(/<\/(p|div|h\d|tr|center)>/gi,"\n").replace(/<li[^>]*>/gi,"\n• ");
@@ -360,21 +388,21 @@ function htmlToBullets(html){
 /* ---------- Salesforce fetch ---------- */
 async function call(args){
   const mcp = await getMcp();
-  if (!mcp) throw new Error(`Salesforce connector access isn't available in this view. Press Check permissions and allow ${MCP_SERVER}. If this message stays, reload the Library.`);
+  if (!mcp) throw new Error(t("errNoConnector", { server: MCP_SERVER }));
   let r;
   for (let attempt = 0; ; attempt++){
     try { r = await mcp.callTool(MCP_SERVER, MCP_TOOL, args); break; }
     catch (err) {
       const msg = String(err?.message || ""), code = String(err?.code || "");
-      const transient = err?.retryable || /confirm|pending|not.?ready|retry/i.test(msg + " " + code);
+      const transient = err?.retryable || /confirm|pending|not.?ready|not.?connected|retry/i.test(msg + " " + code);
       if (transient && attempt < 4){ await new Promise(res => setTimeout(res, 800 * 2 ** attempt)); continue; }
-      const e2 = new Error((msg || "Connector error") + (code ? ` (${code})` : "")); e2.code = code; throw e2;
+      const e2 = new Error((msg || t("errConnector")) + (code ? ` (${code})` : "")); e2.code = code; throw e2;
     }
   }
   const unwrap = x => { if (x == null) return x; if (typeof x === "string") { try { return JSON.parse(x); } catch { return x; } } if (x.status_code != null || x.body) return x; if (x.payload !== undefined) return unwrap(x.payload); if (x.structuredContent) return unwrap(x.structuredContent); if (Array.isArray(x.content) && x.content[0]?.text != null) return unwrap(x.content[0].text); return x; };
-  if (r?.isError) throw new Error(r.content?.[0]?.text || "Connector error");
+  if (r?.isError) throw new Error(r.content?.[0]?.text || t("errConnector"));
   const p = unwrap(r);
-  if (p.status_code && p.status_code !== 200) throw new Error(`Salesforce returned ${p.status_code}`);
+  if (p.status_code && p.status_code !== 200) throw new Error(t("errStatus", { status: p.status_code }));
   return p;
 }
 let instance = null;
@@ -418,7 +446,7 @@ function dropChildren(raw, gone){
 // The current user without Chatter (orgs can turn Chatter off): Id from the version root's identity URL, name from User.
 async function fetchMe(){
   const id = String((await call({ url: `${await api()}/`, method: "GET" })).body?.identity || "").split("/").pop();
-  if (!/^005[A-Za-z0-9]{12,15}$/.test(id)) throw new Error("Couldn't read the current user from Salesforce.");
+  if (!/^005[A-Za-z0-9]{12,15}$/.test(id)) throw new Error(t("errUser"));
   const [u] = await soql(`SELECT Id, Name FROM User WHERE Id = '${id}'`);
   return { id, name: u?.Name || "" };
 }
@@ -468,7 +496,7 @@ async function fetchDelta(prev, checkIds = false){
 }
 /* After a save: re-read just the named cadences, not the whole org. */
 async function fetchCadences(prev, ids){
-  const raw = structuredClone(prev.raw);
+  const started = Date.now(), raw = structuredClone(prev.raw);
   const [cads, kids] = await Promise.all([soqlIn(QF.cads, "Id", ids), childrenOf(ids)]);
   const gone = new Set(ids);
   dropChildren(raw, gone);
@@ -482,8 +510,10 @@ async function fetchCadences(prev, ids){
     soqlIn(QF.scripts, "Id", refd.filter(id => id.startsWith("0Wu") && !haveS.has(id)))
   ]);
   raw.tpls = raw.tpls.concat(newT.filter(isLibTpl)); raw.scripts = raw.scripts.concat(newS);
-  return { ...prev, raw };
+  return { ...prev, raw, cadAt: { ...prev.cadAt, ...Object.fromEntries(ids.map(id => [id, started])) } }; // when each re-read cadence was loaded
 }
+/* When this cadence was last read from Salesforce: the last refresh, or a later re-read of just this cadence. */
+const loadedAt = id => Math.max(D?.fetchedAt || 0, CACHE?.cadAt?.[id] || 0);
 const toData = c => normalize({ ...c.raw, fetchedAt: c.fetchedAt });
 
 /* ---------- Normalize ---------- */
@@ -491,8 +521,8 @@ function normalize(R){
   const folderName = Object.fromEntries(R.folders.map(f => [f.Id, f.Name]));
   const varByStep = {};
   R.vars.forEach(v => { const k = v.ActionCadenceStep.ActionCadenceId + "|" + v.ActionCadenceStep.StepName; (varByStep[k] ||= []).push([v.TemplateId, v.SplitPercentage]); });
-  const EXIT = { EmailReply:"they reply", EmailHardBounce:"an email hard-bounces", EmailSoftBounce:"an email soft-bounces", EmailOutOfOffice:"they send an out-of-office reply" };
-  const COND = { "EmailEngagement|EmailReply":"they reply to an email", "CallDispositionCategory|CallMeaningfulConnect":"a call is logged as a Meaningful Connect" };
+  const EXIT = { EmailReply:t("exitReply"), EmailHardBounce:t("exitHardBounce"), EmailSoftBounce:t("exitSoftBounce"), EmailOutOfOffice:t("exitOutOfOffice") };
+  const COND = { "EmailEngagement|EmailReply":t("condReply"), "CallDispositionCategory|CallMeaningfulConnect":t("condMeaningfulConnect") };
   const human = s => String(s || "").replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();
   const condsByRule = {}; (R.conds || []).forEach(x => (condsByRule[x.ActionCadenceRuleId] ||= []).push(x));
   const exitByCad = {}, entryBySub = {};
@@ -500,11 +530,10 @@ function normalize(R){
     const cid = rl.ActionCadenceStep?.ActionCadenceId, sn = rl.ActionCadenceStep?.StepName; if (!cid) return;
     if (rl.RuleType === "RootStep" && rl.GlobalEventType) (exitByCad[cid] ||= []).push(EXIT[rl.GlobalEventType] || human(rl.GlobalEventType));
     if (rl.RuleType === "SubRootStep"){
-      const parts = (condsByRule[rl.Id] || []).map(x => COND[x.Resource + "|" + x.Value] || `${human(x.Resource)} ${x.Operator === "Equal" ? "is" : human(x.Operator)} ${human(x.Value)}`);
-      if (parts.length) entryBySub[cid + "|" + sn] = parts.join(rl.ConditionLogic === "and" ? " and " : " or ");
+      const parts = (condsByRule[rl.Id] || []).map(x => COND[x.Resource + "|" + x.Value] || (x.Operator === "Equal" ? t("condIs", { field: human(x.Resource), value: human(x.Value) }) : `${human(x.Resource)} ${human(x.Operator)} ${human(x.Value)}`));
+      if (parts.length) entryBySub[cid + "|" + sn] = listOf(parts, rl.ConditionLogic === "and" ? "conjunction" : "disjunction");
     }
   });
-  const joinOr = a => a.length < 2 ? (a[0] || "") : a.slice(0,-1).join(", ") + " or " + a[a.length-1];
   const stepsByCad = {};
   R.steps.forEach(s => (stepsByCad[s.ActionCadenceId] ||= []).push(s));
   const cadences = R.cads.map(c => {
@@ -516,10 +545,10 @@ function normalize(R){
       const tid = s.TemplateId && s.TemplateId.startsWith("7AI") ? "AGENT" : s.TemplateId;
       return { t: s.StepTitle || s.Type, k: TYPE2K[s.Type] || "x", raw: s.Type, days: s.ScheduledDaysUntilStart, mins: s.ScheduledStartTimeInMinutes, tpl: tid, vars: s.HasVariant ? (varByStep[c.Id + "|" + s.StepName] || []) : null };
     };
-    const tracks = [{ key:"main", title:"Main track", steps: walk("RootNode").map(mk) }];
-    all.filter(s => s.Type === "SubRoot").forEach(sr => tracks.push({ key: sr.StepName, title: `${sr.StepTitle || sr.StepName} track`, desc: entryBySub[c.Id + "|" + sr.StepName] ? `Entered when ${entryBySub[c.Id + "|" + sr.StepName]}` : "", steps: walk(sr.StepName).map(mk) }));
-    const f = c.FolderId === R.org.Id ? "Public Cadences" : c.FolderId?.startsWith("005") ? (c.FolderId === R.me.id ? "My Cadences (private)" : "Private cadences") : (folderName[c.FolderId] || "Folder");
-    return { id:c.Id, n:c.Name, st:c.State, f, o:c.OwnerId, on:c.Owner?.Name, d:c.Description || "", at:c.ActiveTargets || 0, tt:c.TotalTargets || 0, sc:c.SuccessfulCompletions || 0, exit: exitByCad[c.Id] ? `Ends early when: ${joinOr([...new Set(exitByCad[c.Id])])}` : "No exit rules: runs until the last step", cd:c.CreatedDate, lm:c.LastModifiedDate, tracks: tracks.filter(t => t.key === "main" || t.steps.length) };
+    const tracks = [{ key:"main", name:"", title:trackTitle("main"), tab:trackTab("main"), steps: walk("RootNode").map(mk) }];
+    all.filter(s => s.Type === "SubRoot").forEach(sr => { const name = sr.StepTitle || sr.StepName, rule = entryBySub[c.Id + "|" + sr.StepName]; tracks.push({ key: sr.StepName, name, title: trackTitle(sr.StepName, name), tab: trackTab(sr.StepName, name), desc: rule ? t("entered", { rule }) : "", steps: walk(sr.StepName).map(mk) }); });
+    const f = c.FolderId === R.org.Id ? t("folderPublic") : c.FolderId?.startsWith("005") ? (c.FolderId === R.me.id ? t("folderMine") : t("folderPrivate")) : (folderName[c.FolderId] || t("folderOther"));
+    return { id:c.Id, n:c.Name, st:c.State, f, o:c.OwnerId, on:c.Owner?.Name, d:c.Description || "", at:c.ActiveTargets || 0, tt:c.TotalTargets || 0, sc:c.SuccessfulCompletions || 0, exit: exitByCad[c.Id] ? t("exitEarly", { list: listOf([...new Set(exitByCad[c.Id])], "disjunction") }) : t("exitNone"), cd:c.CreatedDate, lm:c.LastModifiedDate, tracks: tracks.filter(t => t.key === "main" || t.steps.length) };
   });
   const templates = R.tpls.map(t => ({ id:t.Id, n:t.Name, s:t.Subject || "", f:t.FolderName || "—", o:t.OwnerId, on:t.Owner?.Name, d:t.Description || "", cd:t.CreatedDate, lm:t.LastModifiedDate, b: undefined }));
   const scripts = R.scripts.map(t => ({ id:t.Id, n:t.Name, o:t.OwnerId, on:t.Owner?.Name, d:t.Description || "", cd:t.CreatedDate, lm:t.LastModifiedDate, b: undefined }));
@@ -530,7 +559,7 @@ function normalize(R){
 let D = null, IX = null;
 function index(){
   const isGone = u => (LOCAL.removed[u.id] || 0) >= (u.updatedAt || 0) || Date.now() - (u.updatedAt || 0) > DRAFT_MS;
-  D.cadences = D.cadences.filter(c => c.st !== "Proposed" && c.st !== "Unsynced" && c.st !== "Unsaved").concat(UNSAVED.filter(u => !isGone(u)).map(u => ({ ...u, st:"Proposed", f: u.f || "Not in Salesforce", o: u.o || D.me.id, on: u.on || D.me.name, at: 0, tracks: u.tracks.map(t => ({ ...t, steps: t.steps.map(s => ({ days:null, mins:null, tpl:null, vars:null, ...s })) })) })));
+  D.cadences = D.cadences.filter(c => c.st !== "Proposed" && c.st !== "Unsynced" && c.st !== "Unsaved").concat(UNSAVED.filter(u => !isGone(u)).map(u => ({ ...u, st:"Proposed", n: u.n || t("untitled"), f: (u.f && u.f !== "Not in Salesforce") ? u.f : t("folderNotInSf"), exit: u.exit || t("exitNone"), o: u.o || D.me.id, on: u.on || D.me.name, at: 0, tracks: u.tracks.map(tr => { const name = trackName(tr); return { ...tr, name, title: trackTitle(tr.key, name), tab: trackTab(tr.key, name), steps: tr.steps.map(s => ({ days:null, mins:null, tpl:null, vars:null, ...s, t: s.t || t("stepFallback") })) }; }) })));
   const usedBy = {};
   D.cadences.forEach(c => { const rule = LOCAL.rules[c.id]; if (rule){ c.entry = rule.entry; c.entryVia = rule.via || ""; c.entryFlowId = /^301[A-Za-z0-9]{12}([A-Za-z0-9]{3})?$/.test(rule.flowId || "") ? rule.flowId : ""; } });
   D.cadences.filter(c => c.st !== "Proposed" && c.st !== "Unsynced" && c.st !== "Unsaved").forEach(c => c.tracks.forEach((tr, ti) => tr.steps.forEach((s, si) => {
@@ -557,7 +586,7 @@ const sfUrl = (obj, id) => `${D.org.base}/lightning/r/${obj}/${id}/view`;
 
 /* ---------- UI state ---------- */
 const S = { tab: store.get("selib:tab","cad"), owner: store.get("selib:owner","all"), layout: store.get("selib:layout","grid"), sort: store.get("selib:sort", {}), q:"", status:"all", folder:"all", group: store.get("selib:groupBy", {}), view:null, stack:[], loading:false, error:null };
-const SORTS = { name:"Name (A–Z)", used:"Most used", lm:"Last modified", cd:"Recently created" };
+const SORTS = { name:t("sortName"), used:t("sortUsed"), lm:t("sortLm"), cd:t("sortCd") };
 const curSort = () => S.sort[S.tab] || "name";
 function items(tab){
   const list = tab === "cad" ? D.cadences : tab === "tpl" ? D.templates : D.scripts;
@@ -575,66 +604,67 @@ function items(tab){
 
 /* ---------- Render: list ---------- */
 function renderChrome(){
-  $("#updated").textContent = D ? `Updated ${ago(D.fetchedAt)}` : "";
-  const rb = $("#refresh"); rb.disabled = S.loading; rb.classList.toggle("spin", S.loading); rb.querySelector("span").textContent = S.loading ? "Refreshing…" : "Refresh";
+  $("#updated").textContent = D ? t("updatedAgo", { when: ago(D.fetchedAt) }) : "";
+  const rb = $("#refresh"); rb.disabled = S.loading; rb.classList.toggle("spin", S.loading); rb.querySelector("span").textContent = S.loading ? t("refreshing") : t("refresh");
   document.querySelectorAll("[data-act=owner]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === S.owner));
   document.querySelectorAll("[data-act=layout]").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === S.layout));
-  $("#notice").innerHTML = S.error ? `<div class="callout"><div class="callout__t">Couldn't reach Salesforce</div><div class="callout__d">${esc(S.error)}${D ? " Showing the last successful refresh." : ""}</div><div style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-act="retry">Try again</button><button class="btn" data-act="perms">Check permissions</button></div></div>` : "";
+  $("#notice").innerHTML = S.error ? `<div class="callout"><div class="callout__t">${th("errTitle")}</div><div class="callout__d">${esc(S.error)}${D ? " " + th("errStale") : ""}</div><div style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-act="retry">${th("tryAgain")}</button><button class="btn" data-act="perms">${th("checkPerms")}</button></div></div>` : "";
   if (!D) return;
-  const T = [["cad","Cadences"],["tpl","Email Templates"],["cs","Call Scripts"]];
-  $("#tabs").innerHTML = T.map(([k,l]) => `<button class="tab" role="tab" data-act="tab" data-v="${k}" aria-selected="${S.tab===k}">${l}<span class="count">${items(k).length}</span></button>`).join("");
+  const T = [["cad",t("tabCad")],["tpl",t("tabTpl")],["cs",t("tabCs")]];
+  $("#tabs").innerHTML = T.map(([k,l]) => `<button class="tab" role="tab" data-act="tab" data-v="${k}" aria-selected="${S.tab===k}">${esc(l)}<span class="count">${num(items(k).length)}</span></button>`).join("");
   const folderSrc = S.tab === "cad" ? D.cadences : S.tab === "tpl" ? D.templates : null;
   let left = "";
   if (folderSrc){
     const fs = [...new Set(folderSrc.map(x => x.f))].sort();
-    left += `<label class="iselect" title="Folder"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><select class="select fsel" data-act="folder" aria-label="Folder"><option value="all">All folders</option>${fs.map(x => `<option ${S.folder===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`;
+    left += `<label class="iselect" title="${th("folder")}"><svg class="i" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg><select class="select fsel" data-act="folder" aria-label="${th("folder")}"><option value="all">${th("allFolders")}</option>${fs.map(x => `<option ${S.folder===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`;
   }
-  const usedHint = S.tab === "cad" ? "Most used = most active targets" : "Most used = used in the most cadences";
-  left += `<label class="iselect" title="Sort · ${usedHint}"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16"/><path d="m3 8 4-4 4 4"/><path d="M17 20V4"/><path d="m13 16 4 4 4-4"/></svg><select class="select" id="sort" aria-label="Sort by">${Object.entries(SORTS).map(([k,l]) => `<option value="${k}" ${curSort()===k?"selected":""}>${l}</option>`).join("")}</select></label>`;
-  const create = S.tab === "cad" ? `<button class="btn-primary" data-act="create" data-v="cad" data-label="Create">Create</button>` : "";
+  const usedHint = S.tab === "cad" ? t("sortHintCad") : t("sortHintTpl");
+  left += `<label class="iselect" title="${esc(t("sortTip", { hint: usedHint }))}"><svg class="i" viewBox="0 0 24 24"><path d="M7 4v16"/><path d="m3 8 4-4 4 4"/><path d="M17 20V4"/><path d="m13 16 4 4 4-4"/></svg><select class="select" id="sort" aria-label="${th("sortBy")}">${Object.entries(SORTS).map(([k,l]) => `<option value="${k}" ${curSort()===k?"selected":""}>${esc(l)}</option>`).join("")}</select></label>`;
+  const create = S.tab === "cad" ? `<button class="btn-primary" data-act="create" data-v="cad" data-label="${th("create")}">${th("create")}</button>` : "";
   let f = `<div class="frow">${left}${create ? `<div class="frow__right">${create}</div>` : ""}</div>`;
-  if (S.tab === "cad") f += `<div class="frow">${["all","Active","Inactive","Draft","Proposed"].map(s => `<button class="chip" data-act="status" data-v="${s}" aria-pressed="${S.status===s}">${s==="all"?"All":s}</button>`).join("")}</div>`;
-  if (S.tab === "cad" && S.status === "Proposed") f += `<div class="sub" style="margin:2px 0 4px">Proposed cadences are deleted automatically after 60 days without changes.</div>`;
+  if (S.tab === "cad") f += `<div class="frow">${["all","Active","Inactive","Draft","Proposed"].map(s => `<button class="chip" data-act="status" data-v="${s}" aria-pressed="${S.status===s}">${esc(s==="all"?t("statusAll"):stateLabel(s))}</button>`).join("")}</div>`;
+  if (S.tab === "cad" && S.status === "Proposed") f += `<div class="sub" style="margin:2px 0 4px">${th("proposedNote")}</div>`;
   $("#filters").innerHTML = f;
-  $("#foot").textContent = `Mirrors every Sales Engagement 2.0 cadence, active Lightning email template, and call script visible to ${D.me.name}. Opens from the last refresh; refreshes automatically when opened after 4 hours, or use Refresh any time.`;
+  $("#foot").textContent = t("foot", { name: D.me.name });
 }
-const usedText = n => n ? `Used in ${plural(n,"cadence")}` : "Not in a cadence";
+const usedText = n => n ? tn("usedIn", n) : t("notInCadence");
 function cardCad(c){
   return `<button class="card" data-act="open" data-v="cad:${c.id}">
-    <div class="card__top"><div class="card__title">${esc(c.n)}</div><span class="badge" data-tone="${STATE_TONE[c.st] || "neutral"}">${esc(c.st)}</span></div>
-    <div class="card__line">${esc(c.d) || `<span class="dot">No description</span>`}</div>
-    <div class="card__meta">${c.mix.map(([k,n]) => `<span class="mix" title="${KIND[k][0]}">${ic(k)}${n}</span>`).join("")}<span class="card__date">Updated ${fmtDate(c.lm)}</span></div>
+    <div class="card__top"><div class="card__title">${esc(c.n)}</div><span class="badge" data-tone="${STATE_TONE[c.st] || "neutral"}">${esc(stateLabel(c.st))}</span></div>
+    <div class="card__line">${esc(c.d) || `<span class="dot">${th("noDescription")}</span>`}</div>
+    <div class="card__meta">${c.mix.map(([k,n]) => `<span class="mix" title="${esc(KIND[k][0])}">${ic(k)}${num(n)}</span>`).join("")}<span class="card__date">${th("updatedOn", { date: esc(fmtDate(c.lm)) })}</span></div>
   </button>`;
 }
-function cardTpl(t, showFolder = true){
-  return `<button class="card" data-act="open" data-v="tpl:${t.id}">
-    <div class="card__top"><div class="card__title">${esc(t.n)}</div></div>
-    <div class="card__line">${t.s ? hl(t.s) : `<span class="dot">No subject</span>`}</div>
-    <div class="card__meta"><span class="card__date">Updated ${fmtDate(t.lm)}</span></div>
+function cardTpl(x, showFolder = true){
+  return `<button class="card" data-act="open" data-v="tpl:${x.id}">
+    <div class="card__top"><div class="card__title">${esc(x.n)}</div></div>
+    <div class="card__line">${x.s ? hl(x.s) : `<span class="dot">${th("noSubject")}</span>`}</div>
+    <div class="card__meta"><span class="card__date">${th("updatedOn", { date: esc(fmtDate(x.lm)) })}</span></div>
   </button>`;
 }
-function cardCs(t){
-  return `<button class="card" data-act="open" data-v="cs:${t.id}">
-    <div class="card__top"><div class="card__title">${esc(t.n)}</div></div>
-    <div class="card__line">${esc(t.d) || `<span class="dot">No description</span>`}</div>
-    <div class="card__meta"><span class="card__date">Updated ${fmtDate(t.lm)}</span></div>
+function cardCs(x){
+  return `<button class="card" data-act="open" data-v="cs:${x.id}">
+    <div class="card__top"><div class="card__title">${esc(x.n)}</div></div>
+    <div class="card__line">${esc(x.d) || `<span class="dot">${th("noDescription")}</span>`}</div>
+    <div class="card__meta"><span class="card__date">${th("updatedOn", { date: esc(fmtDate(x.lm)) })}</span></div>
   </button>`;
 }
 function tableCols(){
-  const NAME = { h:"Name", cls:"c-name", v:x => `<span class="t-name">${esc(x.n)}</span>` };
-  const UPD = { h:"Updated", cls:"c-date", v:x => fmtDate(x.lm) };
-  const OWN = { h:"Owner", cls:"c-owner", v:x => esc(x.on || "—") };
-  const FLD = { h:"Folder", cls:"c-folder", v:x => esc(x.f) };
-  const INFO = "Salesforce updates this count once a day.";
-  const COUNT = (h, get) => ({ h: `${h}<span class="th-info" tabindex="0" role="button" data-tip="${INFO}" aria-label="${INFO}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></span>`, cls:"c-num", v:c => c.st === "Proposed" ? `<span class="dot">—</span>` : Number(get(c) || 0).toLocaleString() });
+  const NAME = { h:th("colName"), cls:"c-name", v:x => `<span class="t-name">${esc(x.n)}</span>` };
+  const UPD = { h:th("colUpdated"), cls:"c-date", v:x => esc(fmtDate(x.lm)) };
+  const OWN = { h:th("colOwner"), cls:"c-owner", v:x => esc(x.on || "—") };
+  const FLD = { h:th("colFolder"), cls:"c-folder", v:x => esc(x.f) };
+  const INFO = th("countInfo");
+  const twoLines = k => th(k).replace(" ", "<br>"); // the narrow number columns break their heading after its first word
+  const COUNT = (h, get) => ({ h: `${h}<span class="th-info" tabindex="0" role="button" data-tip="${INFO}" aria-label="${INFO}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg></span>`, cls:"c-num", v:c => c.st === "Proposed" ? `<span class="dot">—</span>` : num(get(c)) });
   const COLS = {
     cad: [NAME,
-      { h:"Status", cls:"c-status", v:c => `<span class="badge" data-tone="${STATE_TONE[c.st] || "neutral"}">${esc(c.st)}</span>` },
-      { h:"Steps", cls:"c-steps", v:c => c.mix.map(([k,n]) => `<span class="mix" title="${KIND[k][0]}">${ic(k)}${n}</span>`).join("") },
-      COUNT("Active<br>targets", c => c.at), COUNT("Total<br>targets", c => c.tt), COUNT("Completions", c => c.sc),
+      { h:th("colStatus"), cls:"c-status", v:c => `<span class="badge" data-tone="${STATE_TONE[c.st] || "neutral"}">${esc(stateLabel(c.st))}</span>` },
+      { h:th("colSteps"), cls:"c-steps", v:c => c.mix.map(([k,n]) => `<span class="mix" title="${esc(KIND[k][0])}">${ic(k)}${num(n)}</span>`).join("") },
+      COUNT(twoLines("colActiveTargets"), c => c.at), COUNT(twoLines("colTotalTargets"), c => c.tt), COUNT(th("colCompletions"), c => c.sc),
       UPD, OWN, FLD],
-    tpl: [NAME, { h:"Subject", cls:"c-text", v:t => t.s ? hl(t.s) : `<span class="dot">—</span>` }, UPD, OWN, FLD],
-    cs: [NAME, { h:"Description", cls:"c-text", v:t => esc(t.d) || `<span class="dot">—</span>` }, UPD, OWN]
+    tpl: [NAME, { h:th("colSubject"), cls:"c-text", v:x => x.s ? hl(x.s) : `<span class="dot">—</span>` }, UPD, OWN, FLD],
+    cs: [NAME, { h:th("colDescription"), cls:"c-text", v:x => esc(x.d) || `<span class="dot">—</span>` }, UPD, OWN]
   }[S.tab];
   return COLS;
 }
@@ -648,7 +678,7 @@ function tableHtml(list){
 const PAGE = 60; let SHOWN = PAGE, SHOWN_KEY = "", moreObs = null, DATA_V = 0, DRAWN = null;
 function moreRow(total, shown){
   if (shown >= total) return "";
-  return `<div class="more" id="more">Showing ${shown.toLocaleString()} of ${total.toLocaleString()}<button class="btn" data-act="more">Show more</button></div>`;
+  return `<div class="more" id="more">${th("showing", { shown: num(shown), total: num(total) })}<button class="btn" data-act="more">${th("showMore")}</button></div>`;
 }
 function watchMore(){
   try { moreObs?.disconnect(); } catch {}
@@ -657,13 +687,13 @@ function watchMore(){
   moreObs.observe(el);
 }
 function renderList(){
-  if (!D){ $("#canvas").innerHTML = `<div class="state">${S.error ? "Nothing to show yet. Try Refresh." : "Loading from Salesforce…"}</div>`; return; }
+  if (!D){ $("#canvas").innerHTML = `<div class="state">${S.error ? th("nothingYet") : th("loading")}</div>`; return; }
   const all = items(S.tab);
   const key = [S.tab, S.q, S.owner, S.status, S.folder, S.layout, JSON.stringify(S.sort || {})].join("|");
   if (key !== SHOWN_KEY){ SHOWN_KEY = key; SHOWN = PAGE; }
   const list = all.slice(0, SHOWN);
   let h;
-  if (!list.length) h = `<div class="state">Nothing matches${S.q ? ` “${esc(S.q)}”` : ""}${S.owner==="mine" ? " in items you own" : ""}.</div>`;
+  if (!list.length) h = `<div class="state">${th("nothingMatches" + (S.q ? "Query" : "") + (S.owner === "mine" ? "Mine" : ""), { query: esc(S.q) })}</div>`;
   else if (false){
     const by = {}; list.forEach(x => (by[x.f] ||= []).push(x));
     const open = store.get("selib:openFolders", {});
@@ -698,112 +728,112 @@ function render(){ renderChrome(); renderList(); if (S.view) renderDrawer(); }
 function tplBox(id, label, s){
   if (!IX.tpl[id] && !IX.cs[id] && s && (s.tplBody || s.tplName)){
     const call = s.k === "c";
-    return `<div class="tpl">${label||""}<span class="tpl__name">${esc(s.tplName || "Template")}${s.tplTag ? ` <span class="badge" data-tone="${s.tplTag === "New" ? "warn" : "neutral"}">${esc(s.tplTag)}</span>` : ""}</span>${!call && s.tplSubject ? `<span class="tpl__subj">Subject: ${hl(s.tplSubject)}</span>` : ""}<div class="tpl__body">${hl(s.tplBody || "")}</div>${s.tplTag === "New" ? `<span class="muted" style="font-size:12px">Saves to Salesforce with the cadence.</span>` : ""}</div>`;
+    const tag = { New: t("tagNew"), Existing: t("tagExisting") }[s.tplTag] || s.tplTag;
+    return `<div class="tpl">${label||""}<span class="tpl__name">${esc(s.tplName || t("template"))}${s.tplTag ? ` <span class="badge" data-tone="${s.tplTag === "New" ? "warn" : "neutral"}">${esc(tag)}</span>` : ""}</span>${!call && s.tplSubject ? `<span class="tpl__subj">${th("subjectLine", { subject: hl(s.tplSubject) })}</span>` : ""}<div class="tpl__body">${hl(s.tplBody || "")}</div>${s.tplTag === "New" ? `<span class="muted" style="font-size:12px">${th("savesWithCadence")}</span>` : ""}</div>`;
   }
-  if (id === "AGENT") return `<div class="tpl"><span class="muted">Agentforce writes this content at send time, so there's no template to preview.</span></div>`;
-  const t = IX.tpl[id], cs = IX.cs[id];
-  if (!t && !cs) return `<div class="tpl"><span class="muted">${id ? "Template not visible (Classic or inactive)." : "No template attached to this step."}</span></div>`;
-  if (cs) return `<div class="tpl">${label||""}<span class="tpl__name">${esc(cs.n)}</span><div class="tpl__body">${bodyCs(cs)}</div><button class="textlink" data-act="push" data-v="cs:${cs.id}">Open call script ›</button></div>`;
-  return `<div class="tpl">${label||""}<span class="tpl__name">${esc(t.n)}</span><span class="tpl__subj">Subject: ${hl(t.s)}</span><div class="tpl__body">${bodyTpl(t)}</div><button class="textlink" data-act="push" data-v="tpl:${t.id}">Open template ›</button></div>`;
+  if (id === "AGENT") return `<div class="tpl"><span class="muted">${th("agentNoTemplate")}</span></div>`;
+  const tp = IX.tpl[id], cs = IX.cs[id];
+  if (!tp && !cs) return `<div class="tpl"><span class="muted">${id ? th("tplNotVisible") : th("noTemplateAttached")}</span></div>`;
+  if (cs) return `<div class="tpl">${label||""}<span class="tpl__name">${esc(cs.n)}</span><div class="tpl__body">${bodyCs(cs)}</div><button class="textlink" data-act="push" data-v="cs:${cs.id}">${th("openScript")}</button></div>`;
+  return `<div class="tpl">${label||""}<span class="tpl__name">${esc(tp.n)}</span><span class="tpl__subj">${th("subjectLine", { subject: hl(tp.s) })}</span><div class="tpl__body">${bodyTpl(tp)}</div><button class="textlink" data-act="push" data-v="tpl:${tp.id}">${th("openTemplate")}</button></div>`;
 }
-const B_LOADING = `<span class="muted" role="status"><span class="spin-sm" aria-hidden="true"></span>Loading from Salesforce…</span>`, B_FAILED = `<em class="muted">Couldn't load this from Salesforce. Close and reopen it to try again.</em>`;
-const bodyTpl = t => t.b === undefined ? (B_ERR.has(t.id) ? B_FAILED : B_LOADING) : t.b ? hl(t.b) : "<em>No body stored (built in Email Builder). Open in Salesforce to view.</em>";
-const bodyCs = t => t.b === undefined ? (B_ERR.has(t.id) ? B_FAILED : B_LOADING) : `<ul>${t.b.map(x => `<li>${hl(x)}</li>`).join("")}</ul>`;
+const B_LOADING = `<span class="muted" role="status"><span class="spin-sm" aria-hidden="true"></span>${th("loading")}</span>`, B_FAILED = `<em class="muted">${th("bodyFailed")}</em>`;
+const bodyTpl = o => o.b === undefined ? (B_ERR.has(o.id) ? B_FAILED : B_LOADING) : o.b ? hl(o.b) : `<em>${th("noBody")}</em>`;
+const bodyCs = o => o.b === undefined ? (B_ERR.has(o.id) ? B_FAILED : B_LOADING) : `<ul>${o.b.map(x => `<li>${hl(x)}</li>`).join("")}</ul>`;
 function stepSub(s){
-  if (s.k === "g") return "Agentforce-generated";
-  if (s.k === "w") return "Screen flow";
-  if (s.vars?.length) return `A/B test · ${s.vars.length} variants`;
-  if (s.tpl === "AGENT") return "Agentforce-assisted email";
-  const t = IX.tpl[s.tpl] || IX.cs[s.tpl];
-  if (t) return esc(t.n);
-  if (s.tplName) return esc(s.tplName) + (s.tplTag === "New" ? " · New" : "");
-  if (s.k === "l" || s.k === "m") return s.note ? esc(s.note) : KIND[s.k][0];
-  return s.note ? esc(s.note) : "No template";
+  if (s.k === "g") return th("agentGenerated");
+  if (s.k === "w") return esc(KIND.w[0]);
+  if (s.vars?.length) return th("abTest", { n: num(s.vars.length) });
+  if (s.tpl === "AGENT") return esc(KIND.ae[0]);
+  const o = IX.tpl[s.tpl] || IX.cs[s.tpl];
+  if (o) return esc(o.n);
+  if (s.tplName) return s.tplTag === "New" ? th("nameNew", { name: esc(s.tplName) }) : esc(s.tplName);
+  if (s.k === "l" || s.k === "m") return s.note ? esc(s.note) : esc(KIND[s.k][0]);
+  return s.note ? esc(s.note) : th("noTemplate");
 }
 function dayMap(steps){ let d = 0; return steps.map(s => (d += (s.days || 0))); }
 function stepBody(s){
-  const head = `<div class="step__sub">${[s.label || KIND[s.k][0], s.timing].filter(Boolean).join(" · ")}</div>`;
-  if (s.k === "w") return head + `<div class="tpl"><span class="muted">Runs a screen flow. View the cadence in Salesforce to see it.</span></div>`;
-  const label = `<div class="eyebrow">${s.k === "c" ? "Call script" : "Template"}</div>`;
-  if (s.vars?.length) return head + s.vars.map((x,j) => `<div class="eyebrow">Variant ${String.fromCharCode(65+j)} · ${x[1]}%</div>` + tplBox(x[0])).join("");
+  const head = `<div class="step__sub">${esc([s.label || KIND[s.k][0], s.timing].filter(Boolean).join(" · "))}</div>`;
+  if (s.k === "w") return head + `<div class="tpl"><span class="muted">${th("screenFlowNote")}</span></div>`;
+  const label = `<div class="eyebrow">${s.k === "c" ? th("callScript") : th("template")}</div>`;
+  if (s.vars?.length) return head + s.vars.map((x,j) => `<div class="eyebrow">${th("variant", { letter: String.fromCharCode(65+j), percent: esc(num(x[1])) })}</div>` + tplBox(x[0])).join("");
   if (s.k === "x" || s.k === "l" || s.k === "m") return head + (s.note ? `<div class="tpl"><div class="tpl__body">${esc(s.note)}</div></div>` : "");
   return head + label + tplBox(s.tpl, "", s);
 }
 function trackHtml(c, tr, ti){
   const days = dayMap(tr.steps); let last = null, h = "";
   tr.steps.forEach((s, si) => {
-    s.timing = `Day ${days[si]}${s.mins != null ? `, ${fmtTime(s.mins)}` : ""}`;
-    if (days[si] !== last){ h += `<div class="day">Day ${days[si]}</div>`; last = days[si]; }
+    s.timing = s.mins != null ? t("dayTime", { n: num(days[si]), time: fmtTime(s.mins) }) : t("dayN", { n: num(days[si]) });
+    if (days[si] !== last){ h += `<div class="day">${th("dayN", { n: num(days[si]) })}</div>`; last = days[si]; }
     const open = !!S.view.open[ti + ":" + si];
     h += `<div class="stepcard" data-expanded="${open}"><button class="step" data-act="step" data-v="${ti}:${si}" aria-expanded="${open}">${ic(s.tpl === "AGENT" ? "ae" : s.k)}<span class="step__text"><span class="step__title">${esc(s.t)}</span><span class="step__sub">${stepSub(s)}</span></span></button>${open ? `<div class="stepcard__body">${stepBody(s)}</div>` : ""}</div>`;
   });
-  return h || `<div class="muted">No steps in this track.</div>`;
+  return h || `<div class="muted">${th("noSteps")}</div>`;
 }
 function subrow(o, folder){
-  return `<div class="d-subrow"><div class="sub">Owner: ${esc(o.on || "—")}${folder ? ` · ${esc(folder)}` : ""}</div><div class="sub d-dates">Created ${fmtDate(o.cd)} · Updated ${fmtDate(o.lm)}</div></div>`;
+  return `<div class="d-subrow"><div class="sub">${th("ownerLine", { name: esc(o.on || "—") })}${folder ? ` · ${esc(folder)}` : ""}</div><div class="sub d-dates">${th("createdUpdated", { created: esc(fmtDate(o.cd)), updated: esc(fmtDate(o.lm)) })}</div></div>`;
 }
-function freshLine(){
+function freshLine(id){
   if (!D) return "";
-  const stale = !!(STATE.refreshAfter && D.fetchedAt < STATE.refreshAfter) || !!S.error;
-  return `<div class="fresh" data-stale="${stale}">${stale ? "May be out of date: last loaded from Salesforce " + ago(D.fetchedAt) + ". Press Refresh." : "Loaded from Salesforce " + ago(D.fetchedAt)}</div>`;
+  const at = loadedAt(id), stale = !!(STATE.refreshAfter && at < STATE.refreshAfter) || !!S.error;
+  return `<div class="fresh" data-stale="${stale}">${th(stale ? "staleLine" : "loadedLine", { when: esc(ago(at)) })}</div>`;
 }
 function drawCad(c){
   const main = c.tracks[0], branches = c.tracks.slice(1);
   const ti = Math.min(S.view.track || 0, c.tracks.length - 1), tr = c.tracks[ti];
-  let h = `<div class="d-title"><h2>${esc(c.n)}</h2><span class="badge" data-tone="${STATE_TONE[c.st] || "neutral"}">${esc(c.st)}</span></div>
+  let h = `<div class="d-title"><h2>${esc(c.n)}</h2><span class="badge" data-tone="${STATE_TONE[c.st] || "neutral"}">${esc(stateLabel(c.st))}</span></div>
     ${c.st === "Proposed"
-      ? `<div class="d-subrow"><div class="sub">Owner: ${esc(c.on || "—")} · ${c.editsId ? `Proposed changes to “${esc(IX.cad[c.editsId]?.n || c.editsName || "a saved cadence")}”, not saved to Salesforce yet` : "Not saved to Salesforce yet"}${c.chat?.title ? ` · From chat “${esc(c.chat.title)}”` : ""}</div><div class="sub d-dates">Proposed ${fmtDate(c.cd)}</div></div>`
-      : `${subrow(c, c.f)}${freshLine()}<div class="metrics">${[["Active targets", c.at], ["Total targets", c.tt || 0], ["Successful completions", c.sc || 0]].map(([l, n]) => `<div class="metric"><div class="metric__num">${Number(n).toLocaleString()}</div><div class="metric__label">${l}</div></div>`).join("")}<div class="metrics__note">Salesforce updates these counts once a day. View current enrollments in Salesforce.</div></div>`}
+      ? `<div class="d-subrow"><div class="sub">${th("ownerLine", { name: esc(c.on || "—") })} · ${c.editsId ? th("proposedChanges", { name: esc(IX.cad[c.editsId]?.n || c.editsName || t("aSavedCadence")) }) : th("notSaved")}${c.chat?.title ? ` · ${th("fromChat", { title: esc(c.chat.title) })}` : ""}</div><div class="sub d-dates">${th("proposedOn", { date: esc(fmtDate(c.cd)) })}</div></div>`
+      : `${subrow(c, c.f)}${freshLine(c.id)}<div class="metrics">${[["metricActive", c.at], ["metricTotal", c.tt || 0], ["metricCompletions", c.sc || 0]].map(([l, n]) => `<div class="metric"><div class="metric__num">${num(n)}</div><div class="metric__label">${th(l)}</div></div>`).join("")}<div class="metrics__note">${th("metricsNote")}</div></div>`}
     ${c.d ? `<p class="muted" style="margin:12px 0 0">${esc(c.d)}</p>` : ""}
     ${c.flags?.title ? `<div class="callout" style="margin:14px 0 0"><div class="callout__t">${esc(c.flags.title)}</div>${c.flags.desc ? `<div class="callout__d">${esc(c.flags.desc)}</div>` : ""}</div>` : ""}
     <div class="canvas d-canvas"><div class="flow">
-      <div class="box start"><div class="start__head"><span class="ic" data-k="start">▶</span><span class="start__title">Start</span></div>
-        <div class="start__row"><span class="start__label">Entry rules</span><span class="entry"><span>${esc(c.entry || "Manual enrollment")}</span><span class="entry__note">${c.entry ? `${c.entryVia ? `via ${c.entryFlowId && D?.org?.base ? `<a href="${D.org.base}/builder_platform_interaction/flowBuilder.app?flowId=${c.entryFlowId}" target="_blank" rel="noopener">${esc(c.entryVia)}</a>` : esc(c.entryVia)} · ` : ""}Reps can also enroll manually. Other automations in Salesforce may also enroll targets.` : "Automations set up in Salesforce may also enroll targets."}</span></span></div>
-        <div class="start__row"><span class="start__label">Exit rules</span><span>${esc(c.exit)}</span></div></div>
-      <div class="track">${c.tracks.length > 1 ? `<div class="d-tabs">${c.tracks.map((t,i) => `<button class="tab" data-act="track" data-v="${i}" aria-selected="${i===ti}">${esc(t.title.replace(/ track$/, ""))}<span class="count">${t.steps.length}</span></button>`).join("")}</div>` : ""}
+      <div class="box start"><div class="start__head"><span class="ic" data-k="start">▶</span><span class="start__title">${th("start")}</span></div>
+        <div class="start__row"><span class="start__label">${th("entryRules")}</span><span class="entry"><span>${c.entry ? esc(c.entry) : th("manualEnrollment")}</span><span class="entry__note">${c.entry ? `${c.entryVia ? `${th("via", { name: c.entryFlowId && D?.org?.base ? `<a href="${D.org.base}/builder_platform_interaction/flowBuilder.app?flowId=${c.entryFlowId}" target="_blank" rel="noopener">${esc(c.entryVia)}</a>` : esc(c.entryVia) })} · ` : ""}${th("entryNoteRule")}` : th("entryNoteManual")}</span></span></div>
+        <div class="start__row"><span class="start__label">${th("exitRules")}</span><span>${esc(c.exit)}</span></div></div>
+      <div class="track">${c.tracks.length > 1 ? `<div class="d-tabs">${c.tracks.map((x,i) => `<button class="tab" data-act="track" data-v="${i}" aria-selected="${i===ti}">${esc(x.tab ?? x.title)}<span class="count">${num(x.steps.length)}</span></button>`).join("")}</div>` : ""}
         ${c.branchNote && c.tracks.length > 1 ? `<div class="sub" style="margin:0 0 8px">${esc(c.branchNote)}</div>` : ""}
-        <div class="lane__head"><div class="start__title">${esc(tr.title)} · ${plural(tr.steps.length,"step")}</div>${tr.desc ? `<div class="sub" style="margin:0">${esc(tr.desc)}</div>` : ""}</div>
+        <div class="lane__head"><div class="start__title">${esc(t("trackHeading", { track: tr.title, steps: tn("steps", tr.steps.length) }))}</div>${tr.desc ? `<div class="sub" style="margin:0">${esc(tr.desc)}</div>` : ""}</div>
         ${trackHtml(c, tr, ti)}</div>`;
   return h + `</div></div>`;
 }
 function usedList(id){
   const m = IX.usedBy[id];
-  if (!m) return `<div class="tpl"><span class="muted">Not used in any cadence.</span></div>`;
+  if (!m) return `<div class="tpl"><span class="muted">${th("notUsed")}</span></div>`;
   return `<div class="steps">${[...m.entries()].map(([cid, refs]) => { const c = IX.cad[cid]; const r = refs[0]; const tr = c.tracks[r.ti];
-    return `<button class="step" data-act="push" data-v="cad:${cid}" data-track="${r.ti}" data-step="${r.si}">${ic("cad")}<span class="step__text"><span class="step__title">${esc(c.n)}</span><span class="step__sub">${refs.map(x => `${c.tracks[x.ti].key==="main"?"":esc(c.tracks[x.ti].title)+" · "}Step ${x.si+1}`).join(", ")} · ${esc(c.st)}</span></span></button>`; }).join("")}</div>`;
+    return `<button class="step" data-act="push" data-v="cad:${cid}" data-track="${r.ti}" data-step="${r.si}">${ic("cad")}<span class="step__text"><span class="step__title">${esc(c.n)}</span><span class="step__sub">${refs.map(x => `${c.tracks[x.ti].key==="main"?"":esc(c.tracks[x.ti].title)+" · "}${th("stepN", { n: num(x.si+1) })}`).join(", ")} · ${esc(stateLabel(c.st))}</span></span></button>`; }).join("")}</div>`;
 }
-function usedPill(id){ const n = IX.usedBy[id]?.size || 0; return `<div class="chips"><span class="badge" data-tone="${n ? "info" : "neutral"}">${n ? `Used in ${plural(n,"cadence")}` : "Not in a cadence"}</span></div>`; }
-function usedCard(id){ return IX.usedBy[id] ? `<div class="box detail full"><div class="eyebrow">Used in</div>${usedList(id)}</div>` : ""; }
-function drawTpl(t){
-  return `<div class="d-title"><h2>${esc(t.n)}</h2></div>
-    ${subrow(t, t.f)}
-    ${usedPill(t.id)}
-    ${t.d ? `<p class="muted" style="margin:12px 0 0">${esc(t.d)}</p>` : ""}
-    <div class="box detail full"><div class="eyebrow">Template</div><div class="tpl"><span class="tpl__subj">Subject: ${hl(t.s)}</span><div class="tpl__body">${bodyTpl(t)}</div></div></div>
-    ${usedCard(t.id)}`;
+function usedPill(id){ const n = IX.usedBy[id]?.size || 0; return `<div class="chips"><span class="badge" data-tone="${n ? "info" : "neutral"}">${esc(usedText(n))}</span></div>`; }
+function usedCard(id){ return IX.usedBy[id] ? `<div class="box detail full"><div class="eyebrow">${th("usedInHeading")}</div>${usedList(id)}</div>` : ""; }
+function drawTpl(x){
+  return `<div class="d-title"><h2>${esc(x.n)}</h2></div>
+    ${subrow(x, x.f)}
+    ${usedPill(x.id)}
+    ${x.d ? `<p class="muted" style="margin:12px 0 0">${esc(x.d)}</p>` : ""}
+    <div class="box detail full"><div class="eyebrow">${th("template")}</div><div class="tpl"><span class="tpl__subj">${th("subjectLine", { subject: hl(x.s) })}</span><div class="tpl__body">${bodyTpl(x)}</div></div></div>
+    ${usedCard(x.id)}`;
 }
-function drawCs(t){
-  return `<div class="d-title"><h2>${esc(t.n)}</h2></div>
-    ${subrow(t, null)}
-    ${usedPill(t.id)}
-    ${t.d ? `<p class="muted" style="margin:12px 0 0">${esc(t.d)}</p>` : ""}
-    <div class="box detail full"><div class="eyebrow">Script</div><div class="tpl"><div class="tpl__body">${bodyCs(t)}</div></div></div>
-    ${usedCard(t.id)}`;
+function drawCs(x){
+  return `<div class="d-title"><h2>${esc(x.n)}</h2></div>
+    ${subrow(x, null)}
+    ${usedPill(x.id)}
+    ${x.d ? `<p class="muted" style="margin:12px 0 0">${esc(x.d)}</p>` : ""}
+    <div class="box detail full"><div class="eyebrow">${th("script")}</div><div class="tpl"><div class="tpl__body">${bodyCs(x)}</div></div></div>
+    ${usedCard(x.id)}`;
 }
 const SF_ICON = `<svg viewBox="0 0 24 24"><path d="M7 17 17 7"/><path d="M8 7h9v9"/></svg>`;
 function navActions(v, obj){
-  if (v.type === "cad" && obj.st === "Proposed") return `<button class="navbtn" data-act="copy" data-v="continue" data-label="Continue in chat">Continue in chat</button><button class="navbtn danger" data-act="delete" data-label="Delete">Delete</button>`;
+  const btn = (cls, act, val, k) => `<button class="navbtn${cls}" data-act="${act}"${val ? ` data-v="${val}"` : ""} data-label="${th(k)}">${th(k)}</button>`;
+  if (v.type === "cad" && obj.st === "Proposed") return btn("", "copy", "continue", "continueInChat") + btn(" danger", "delete", "", "delete");
   let h = "";
   if (v.type === "cad"){
-    if (obj.st !== "Inactive") h += `<button class="navbtn" data-act="copy" data-v="edit" data-label="Edit">Edit</button>`;
-    h += `<button class="navbtn" data-act="copy" data-v="clone" data-label="Clone">Clone</button>`;
+    if (obj.st !== "Inactive") h += btn("", "copy", "edit", "edit");
+    h += btn("", "copy", "clone", "clone");
   }
-  return h + `<a class="sflink" href="${sfUrl({ cad:"ActionCadence", tpl:"EmailTemplate", cs:"CallTemplate" }[v.type], v.id)}" target="_blank" rel="noopener">${SF_ICON}View in Salesforce</a>`;
+  return h + `<a class="sflink" href="${sfUrl({ cad:"ActionCadence", tpl:"EmailTemplate", cs:"CallTemplate" }[v.type], v.id)}" target="_blank" rel="noopener">${SF_ICON}${th("viewInSf")}</a>`;
 }
 function promptFor(kind, c){
-  if (kind === "edit") return `Edit the Salesforce cadence "${c.n}" (ID ${c.id}). Load its current steps and settings, then ask me what I'd like to change.`;
-  if (kind === "clone") return `Clone the Salesforce cadence "${c.n}" (ID ${c.id}) into a new draft cadence. Load its current steps and settings, then ask me what should be different in the copy.`;
-  return `Keep working on my unsaved cadence "${c.n}" (Sales Engagement Library draft ${c.id}). Load it from my Library, then ask me what to change.`;
+  return t({ edit: "promptEdit", clone: "promptClone" }[kind] || "promptContinue", { name: c.n, id: c.id });
 }
 async function copyText(text){
   try { await navigator.clipboard.writeText(text); return true; } catch {}
@@ -868,10 +898,10 @@ async function prefetchBodies(){
 function renderDrawer(){
   const v = S.view; const obj = IX[v.type]?.[v.id];
   if (!obj){ closeDrawer(); return; }
-  const label = { cad:"Cadence", tpl:"Email template", cs:"Call script" }[v.type];
+  const label = th({ cad:"eyebrowCad", tpl:"eyebrowTpl", cs:"eyebrowCs" }[v.type]);
   const body = v.type === "cad" ? drawCad(obj) : v.type === "tpl" ? drawTpl(obj) : drawCs(obj);
   const want = bodyIds(v, obj); if (want.some(id => { const o = IX.tpl[id] || IX.cs[id]; return o && o.b === undefined && !B_BUSY.has(id) && !B_ERR.has(id); })) ensureBodies(want).then(got => { if (got && S.view === v){ const el = $("#dScroll"), top = el.scrollTop; renderDrawer(); el.scrollTop = top; } });
-  $("#dScroll").innerHTML = `<div class="d-nav"><button class="iconbtn backbtn" data-act="${S.stack.length ? "back" : "close"}" aria-label="${S.stack.length ? "Back" : "Back to Library"}" title="${S.stack.length ? "Back" : "Back to Library"}"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button><div class="d-actions">${navActions(v, obj)}</div></div><div class="eyebrow">${label}</div>${body}`;
+  $("#dScroll").innerHTML = `<div class="d-nav"><button class="iconbtn backbtn" data-act="${S.stack.length ? "back" : "close"}" aria-label="${th(S.stack.length ? "back" : "backToLibrary")}" title="${th(S.stack.length ? "back" : "backToLibrary")}"><svg viewBox="0 0 24 24"><path d="M19 12H5"/><path d="m12 19-7-7 7-7"/></svg></button><div class="d-actions">${navActions(v, obj)}</div></div><div class="eyebrow">${label}</div>${body}`;
 }
 /* Opening a saved cadence re-reads its metrics (one small query), so the detail view never shows day-old
    target counts. If the cadence itself changed since the last load, its steps are reloaded too. */
@@ -888,7 +918,8 @@ async function freshenCadence(id, force = false){
     const redraw = () => { if (S.view?.type === "cad" && S.view.id === id){ const el = $("#dScroll"), top = el.scrollTop; renderDrawer(); el.scrollTop = top; } };
     const r = CACHE.raw.cads.find(x => x.Id === id); if (!r) return;
     if (r.LastModifiedDate !== row.LastModifiedDate){ await refresh(false, { cadences: [id] }); return; }
-    if (r.State === row.State && r.ActiveTargets === row.ActiveTargets && r.TotalTargets === row.TotalTargets && r.SuccessfulCompletions === row.SuccessfulCompletions)return;
+    (CACHE.cadAt ||= {})[id] = Date.now(); // unchanged since it was loaded: it's current as of now
+    if (r.State === row.State && r.ActiveTargets === row.ActiveTargets && r.TotalTargets === row.TotalTargets && r.SuccessfulCompletions === row.SuccessfulCompletions){ saveCache(CACHE); redraw(); return; }
     Object.assign(r, { State: row.State, ActiveTargets: row.ActiveTargets, TotalTargets: row.TotalTargets, SuccessfulCompletions: row.SuccessfulCompletions });
     Object.assign(c, { st: row.State, at: row.ActiveTargets || 0, tt: row.TotalTargets || 0, sc: row.SuccessfulCompletions || 0 });
     saveCache(CACHE); renderList(); redraw();
@@ -907,8 +938,8 @@ function closeDrawer(){ S.view = null; S.stack = []; document.documentElement.st
 
 /* ---------- Events ---------- */
 document.addEventListener("click", e => {
-  const t = e.target.closest("[data-act]"); if (!t) return;
-  const a = t.dataset.act, v = t.dataset.v;
+  const el = e.target.closest("[data-act]"); if (!el) return;
+  const a = el.dataset.act, v = el.dataset.v;
   if (a === "tab"){ S.tab = v; S.folder = "all"; S.status = "all"; S.q = S.q; store.set("selib:tab", v); render(); }
   else if (a === "owner"){ S.owner = v; store.set("selib:owner", v); render(); }
   else if (a === "layout"){ S.layout = v; store.set("selib:layout", v); render(); }
@@ -916,19 +947,19 @@ document.addEventListener("click", e => {
   else if (a === "status"){ S.status = v; render(); }
   else if (a === "more") loadMore();
   else if (a === "group"){ S.group[S.tab] = !S.group[S.tab]; store.set("selib:groupBy", S.group); render(); }
-  else if (a === "fold"){ const g = t.closest(".group"); const o = g.dataset.expanded !== "true"; g.dataset.expanded = o; const m = store.get("selib:openFolders", {}); m[v] = o; store.set("selib:openFolders", m); }
+  else if (a === "fold"){ const g = el.closest(".group"); const o = g.dataset.expanded !== "true"; g.dataset.expanded = o; const m = store.get("selib:openFolders", {}); m[v] = o; store.set("selib:openFolders", m); }
   else if (a === "open") openView(v);
-  else if (a === "push") openView(v, { push:true, track:+(t.dataset.track||0), step:+(t.dataset.step||0) });
+  else if (a === "push") openView(v, { push:true, track:+(el.dataset.track||0), step:+(el.dataset.step||0) });
   else if (a === "track"){ S.view.track = +v; renderDrawer(); }
   else if (a === "step"){ S.view.open[v] = !S.view.open[v]; const y = $("#dScroll").scrollTop; renderDrawer(); $("#dScroll").scrollTop = y; }
   else if (a === "back"){ S.view = S.stack.pop(); renderDrawer(); }
   else if (a === "close") closeDrawer();
   else if (a === "retry") refresh();
   else if (a === "perms"){ (async () => { try { const pm = await window.claude?.use?.("permissions"); if (pm?.request) await pm.request(["mcp"]); else if (pm?.manage) await pm.manage(); } catch {} refresh(); })(); }
-  else if (a === "create"){ copyText(`Create a new Salesforce cadence. Ask me about the goal, audience, and steps before building it.`).then(ok => flash(t, ok ? "✓ Copied: paste in a new chat" : "Couldn't copy. Try again", ok ? "done" : "")); }
-  else if (a === "copy"){ const c = IX.cad[S.view.id]; copyText(promptFor(v, c)).then(ok => flash(t, ok ? "✓ Copied: paste in a new chat" : "Couldn't copy. Try again", ok ? "done" : "")); }
+  else if (a === "create"){ copyText(t("promptCreate")).then(ok => flash(el, ok ? t("copied") : t("copyFailed"), ok ? "done" : "")); }
+  else if (a === "copy"){ const c = IX.cad[S.view.id]; copyText(promptFor(v, c)).then(ok => flash(el, ok ? t("copied") : t("copyFailed"), ok ? "done" : "")); }
   else if (a === "delete"){
-    if (!t.dataset.armed){ t.dataset.armed = "1"; flash(t, "Click again to delete"); return; }
+    if (!el.dataset.armed){ el.dataset.armed = "1"; flash(el, t("confirmDelete")); return; }
     const gone = Date.now(); LOCAL.removed[S.view.id] = gone; delete LOCAL.entries[S.view.id]; try { localStorage.setItem(LOCAL_KEY, JSON.stringify(LOCAL)); } catch {}
     dbWrite({ at: gone, removed: { [S.view.id]: gone } });
     closeDrawer(); index(); render();
@@ -992,6 +1023,8 @@ function applyFocus(){
 }
 let PENDING = (() => { const p = STATE.pending; if (!p || store.get("selib:pendingDone", null) === p.at) return null; return p; })();
 const pendingOpen = () => PENDING && store.get("selib:pendingDone", null) !== PENDING.at;
+// The chat passes verb "Creating" or "Saving changes to" (library.py); the page words the screen itself, in the page's language.
+const isCreate = (verb, dflt) => verb ? !/^(sav|updat)/i.test(String(verb)) : dflt;
 function showSync(title, desc, spinning, buttons){
   $("#syncBox").innerHTML = `${spinning ? `<div class="sync__spin"></div>` : ""}<div class="sync__t">${esc(title)}</div><div class="sync__d">${esc(desc)}</div>${buttons || ""}`;
   $("#sync").dataset.show = "true";
@@ -1005,9 +1038,9 @@ function matchesSave(p){
   return true;
 }
 async function syncPending(p){
-  const label = `${p.verb || "Saving changes to"} ${p.name || "your cadence"}…`;
+  const label = t(isCreate(p.verb, false) ? "syncCreating" : "syncSaving", { name: p.name || t("yourCadence") });
   for (let i = 0; i < 4; i++){
-    showSync(label, i ? "Salesforce hasn't returned the saved version yet. Checking again…" : "Reading the saved cadence from Salesforce.", true);
+    showSync(label, i ? t("syncChecking") : t("syncReading"), true);
     if (i) await new Promise(r => setTimeout(r, 1500 * i));
     const [ptype, pid] = String(p.key || "").split(":");
     await refresh(true, ptype === "cad" && pid ? { cadences: [pid] } : "auto");
@@ -1015,9 +1048,9 @@ async function syncPending(p){
     if (matchesSave(p)){ store.set("selib:pendingDone", p.at); hideSync(); applyFocus(); return; }
   }
   const cid = String(p.key).split(":")[1];
-  showSync(S.error ? "Couldn't load the saved cadence" : "The saved version isn't showing yet",
-    S.error ? S.error : "Salesforce saved it, but hasn't returned the latest version yet. Try again in a moment, or open it in Salesforce.",
-    false, `<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-act="sync-retry">Try again</button>${D?.org?.base ? `<a class="btn" href="${sfUrl("ActionCadence", cid)}" target="_blank" rel="noopener">Open in Salesforce</a>` : ""}</div>`);
+  showSync(S.error ? t("syncLoadFailed") : t("syncNotYet"),
+    S.error ? S.error : t("syncNotYetDesc"),
+    false, `<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-act="sync-retry">${th("tryAgain")}</button>${D?.org?.base ? `<a class="btn" href="${sfUrl("ActionCadence", cid)}" target="_blank" rel="noopener">${th("openInSf")}</a>` : ""}</div>`);
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-act=sync-retry]")) syncPending(PENDING); });
 /* Progress from the chat while it saves: creating templates, saving the cadence. The "saved" step (pending) takes over after. */
@@ -1027,13 +1060,13 @@ function showProgress(pg){
   if (!pg || Date.now() - (pg.at || 0) > PROGRESS_MS) return;            // an old event replayed on load
   if (STATE.pending && (STATE.pending.at || 0) > pg.at) return;          // the save already finished
   if (pg.clear){ if ($("#sync").dataset.show === "true" && !pendingOpen()) hideSync(); return; }
-  const name = pg.name || "your cadence", close = `<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-act="sync-close">Back to the Library</button></div>`;
-  if (pg.error){ showSync(`Couldn't save ${name}`, pg.error, false, close); return; }
-  showSync(`${pg.verb || "Creating"} ${name}…`, pg.status || "Working on it in Salesforce.", true);
-  progressTimer = setTimeout(() => { if (STATE.progress === pg && !pendingOpen() && !(STATE.pending && (STATE.pending.at || 0) > pg.at)) showSync(`Still working on ${name}`, "This is taking longer than usual. Check the chat to see where it's at.", false, close); }, 3 * 60e3);
+  const name = pg.name || t("yourCadence"), close = `<div style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-act="sync-close">${th("backToTheLibrary")}</button></div>`;
+  if (pg.error){ showSync(t("saveFailed", { name }), pg.error, false, close); return; }
+  showSync(t(isCreate(pg.verb, true) ? "syncCreating" : "syncSaving", { name }), pg.status || t("working"), true);
+  progressTimer = setTimeout(() => { if (STATE.progress === pg && !pendingOpen() && !(STATE.pending && (STATE.pending.at || 0) > pg.at)) showSync(t("stillWorking", { name }), t("slow"), false, close); }, 3 * 60e3);
 }
 document.addEventListener("click", e => { if (e.target.closest("[data-act=sync-close]")){ clearTimeout(progressTimer); hideSync(); } });
-render();
+applyStatic(); render();
 (async () => {
   CACHE = await loadCache(); await bodiesReady;
   if (CACHE){ D = toData(CACHE); index(); render(); setTimeout(prefetchBodies, 1500); }
@@ -1082,7 +1115,7 @@ async function connectDb(){
   try { col.onSnapshot(s => applyEvents(evList(s)), err => console.warn("Library database watch failed", err)); } catch (err) { console.warn("Library database watch unavailable", err); }
 }
 connectDb();
-setInterval(() => { if (D) $("#updated").textContent = `Updated ${ago(D.fetchedAt)}`; }, 60e3);
+setInterval(() => { if (D) $("#updated").textContent = t("updatedAgo", { when: ago(D.fetchedAt) }); }, 60e3);
 })();
 </script>
 

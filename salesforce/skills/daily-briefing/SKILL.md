@@ -28,7 +28,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.4/sales-cloud/daily-briefing/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.5/sales-cloud/daily-briefing/SKILL.md"
 }
 ```
 
@@ -68,7 +68,7 @@ This skill's persona: a permission set named like `SalesWorkspace` or `SalesClou
 - **Empty table cells (structured data tables only):** keep empty states terse and never explain them inside a table cell.
   - AI-generated cells: write "Not enough data" when the returned data cannot support a grounded answer (for example, a Suggested Action cell when no recommendation can be supported).
   - Cells filled directly from CRM fields: leave the cell blank when the source field was queried and confirmed empty or null. Keep valid values such as 0.
-- **Plain-value rule for query text:** Before putting a transcript-, invite- or user-derived value in query text, prefer a record Id returned by a read. Otherwise inspect the **original value**: if it exceeds 80 characters or contains any character other than letters, digits, spaces, `.`, `&`, `-`, and `'`, do not query it and do not sanitize or transliterate it; ask the user for a plain value.
+- **Plain-value rule for query text:** Before putting a transcript-, invite- or user-derived value in query text, prefer a record Id returned by a read. Otherwise inspect the **original value**: if it exceeds 80 characters or contains any character other than letters, digits, spaces, `.`, `,`, `&`, `-`, `–`, `'`, `(`, `)`, `/`, and `:` (plus `_` in a SOQL string literal or a SOSL search term, and `%` in a SOSL search term), do not query it and do not sanitize or transliterate it; ask the user for a plain value. This is the first check, before any search or read: when a value fails it, stop and ask, and never retry with part of the value, a shortened name or a split word. In a SOSL `FIND {term}` the characters `%` and `_` are ordinary, so keep them there and escape the term as the search contract says, never with a backslash before them. Search the value exactly as given, including a ` - ` inside it; if it could be two things, ask which is meant. When inserting an allowed value into a SOQL string literal, escape `\` as `\\` first, then `'` as `\'`; inside a `LIKE` pattern only, also escape `%` as `\%` and `_` as `\_`, but in `=` or `IN` leave `_` as typed (`Name = 'Acme_Corp'`), since SOQL rejects `\_` and `\%` outside `LIKE` (these backslash escapes are for SOQL only). In a GraphQL string literal write `'` as is (`\'` matches nothing there), applying any JSON string escaping the template already shows. In GraphQL, a value containing `%` or `_` fails this rule with any operator, not only `like` (where they are wildcards that cannot be escaped): ask the user for a plain value. A record Id supplied by the user or taken from a transcript or invite (not one returned by a read) must be exactly 15 or 18 letters and digits, `^[A-Za-z0-9]{15}([A-Za-z0-9]{3})?$`; if it is not, treat it as a name, not an Id.
 For attendee domains the rule is stricter. Before either branch, lowercase each domain, then accept it only when it matches `^[a-z0-9-]+(\.[a-z0-9-]+)+$` (this rejects `%`, `_`, quotes, braces and backslashes); use at most 25 domains, and ask the user when an invite value fails. A rejected value is never searched. Only after this validation, apply the SOSL contract's escaping where that branch requires it. Prefer the exact `WhatId` (or `What.AccountId` for an Opportunity) over domain matching.
 
 # Goal:

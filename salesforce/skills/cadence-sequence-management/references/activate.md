@@ -26,11 +26,11 @@ This is not the Step 5 full-replacement update: a state-only body saves just the
 
 ```
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-         queryParams: { "q": "SELECT Id, Name, State FROM ActionCadence WHERE Id = '[cadenceId]'" })
+         queryParams: { "q": "SELECT Id, Name, State, toLabel(State) StateLabel FROM ActionCadence WHERE Id = '[cadenceId]'" })
 ```
 
 ```
-✅ Activated: [Cadence Name] - State is now Active. Targets can be enrolled.
+✅ Activated: [Cadence Name] - State is now [StateLabel, e.g. Active]. Targets can be enrolled.
 ```
 
 If the state didn't change to `Active`, say what it actually returned - don't claim activation on an unconfirmed write.

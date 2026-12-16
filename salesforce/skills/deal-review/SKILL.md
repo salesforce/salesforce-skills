@@ -28,7 +28,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.4/sales-cloud/deal-review/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.5/sales-cloud/deal-review/SKILL.md"
 }
 ```
 
@@ -77,6 +77,8 @@ Step 1 is the authority on names — use exact strings from it, never guess. Sel
 **Stage order:** `stages` lists the Stage picklist in the org's order, read from the master record type (`012000000000000AAA`). Take `kpiStageNum` from the deal's position in it (two digits, for example `04`) and `kpiStageSub` from the stages after it up to and including Closed Won (for example, "5 stages to close"). Never infer either from general sales knowledge.
 
 Every ask needs this grounding. It also tells you whether the org has a **qualification scorecard**: Opportunity fields whose label or ApiName names a qualification methodology's criteria (e.g. MEDDIC/MEDDPICC: Metrics, Economic Buyer, Decision Criteria, Decision Process, Paper Process, Identify Pain, Champion, Competition). It is a scorecard only when **at least three distinct criteria** each have their own field; select those as `<OPP_CUSTOM>`. One or two matches (e.g. a lone "Competition Notes" field) are ordinary deal fields: read them as evidence, but there is no scorecard.
+
+- **Plain-value rule for query text:** Before putting a transcript-, invite- or user-derived value in query text, prefer a record Id returned by a read. Otherwise inspect the **original value**: if it exceeds 80 characters or contains any character other than letters, digits, spaces, `.`, `,`, `&`, `-`, `–`, `'`, `(`, `)`, `/`, and `:` (plus `_` in a SOQL string literal or a SOSL search term, and `%` in a SOSL search term), do not query it and do not sanitize or transliterate it; ask the user for a plain value. This is the first check, before any search or read: when a value fails it, stop and ask, and never retry with part of the value, a shortened name or a split word. In a SOSL `FIND {term}` the characters `%` and `_` are ordinary, so keep them there and escape the term as the search contract says, never with a backslash before them. Search the value exactly as given, including a ` - ` inside it; if it could be two things, ask which is meant. When inserting an allowed value into a SOQL string literal, escape `\` as `\\` first, then `'` as `\'`; inside a `LIKE` pattern only, also escape `%` as `\%` and `_` as `\_`, but in `=` or `IN` leave `_` as typed (`Name = 'Acme_Corp'`), since SOQL rejects `\_` and `\%` outside `LIKE` (these backslash escapes are for SOQL only). In a GraphQL string literal write `'` as is (`\'` matches nothing there), applying any JSON string escaping the template already shows. In GraphQL, a value containing `%` or `_` fails this rule with any operator, not only `like` (where they are wildcards that cannot be escaped): ask the user for a plain value. A record Id supplied by the user or taken from a transcript or invite (not one returned by a read) must be exactly 15 or 18 letters and digits, `^[A-Za-z0-9]{15}([A-Za-z0-9]{3})?$`; if it is not, treat it as a name, not an Id.
 
 ## 2. Read (fill from step 1)
 

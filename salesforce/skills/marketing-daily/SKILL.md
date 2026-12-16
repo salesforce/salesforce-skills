@@ -28,7 +28,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.4/marketing-cloud/marketing-daily/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.5/marketing-cloud/marketing-daily/SKILL.md"
 }
 ```
 
@@ -102,7 +102,7 @@ A wave's reads carry no data dependency on each other, so never serialize them. 
 
 # 2. Flow health (flows that errored in the window)
 
-Surface Marketing Cloud Next flows whose runs **errored within the check-in window** (step 1) — the news is a run that *failed* in that window, not a flow broken for weeks. **Marketing flows only:** a flow counts when its trigger type is `Segment`, `List`, `CampaignMember`, `RecordQuery`, `AutomationEvent`, `FormSubmissionEvent`, `IndivRelatedRecord`, `BroadcastNoTrigger` or `OnDemandNoTrigger`; drop every other errored flow (record-triggered, scheduled, screen, flows with no trigger type and the rest). The accurate run-level source is the Data Cloud DMO **`ssot__FlowRun__dlm`** (one row per run per contact). If a read errors, skip flow health, name it on the `unavailable` line (step 7) and continue with the rest — never fall back to a less precise proxy.
+Surface Marketing Cloud Next flows whose runs **errored within the check-in window** (step 1) — the news is a run that *failed* in that window, not a flow broken for weeks. **Marketing flows only:** a flow counts when its trigger type is `Segment`, `List`, `CampaignMember`, `RecordQuery`, `AutomationEvent`, `FormSubmissionEvent`, `IndivRelatedRecord`, `Activation`, `BroadcastNoTrigger`, `OnDemandNoTrigger` or `DataGraphDataChange`; drop every other errored flow (record-triggered, scheduled, screen, flows with no trigger type and the rest). The accurate run-level source is the Data Cloud DMO **`ssot__FlowRun__dlm`** (one row per run per contact). If a read errors, skip flow health, name it on the `unavailable` line (step 7) and continue with the rest — never fall back to a less precise proxy.
 
 **Errored runs are the signal; pause is only a rider.** A *paused* flow has **no time-anchored signal**: `FlowRecord.IsPaused` is a bare boolean with no paused-at stamp, and neither the DMO nor `FlowRecordHistory` records when a pause happened. A pause can't be tied to the check-in window, so a pause is **never a standalone item and never time-anchored** — report it only as current state on a flow that *also* errored in-window, appended to that broken item as "(currently paused)" (from `FlowRecord.IsPaused`, resolved in 2b or 2c).
 
@@ -111,7 +111,7 @@ Surface Marketing Cloud Next flows whose runs **errored within the check-in wind
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
   queryParams: { "q": "SELECT ssot__FlowVersionId__c, COUNT(ssot__Id__c) errorRuns, MAX(ssot__CompletedDateTime__c) lastError, MAX(ssot__ErrorReason__c) errorReason, MAX(ssot__ErrorDescriptionText__c) errorDetail FROM ssot__FlowRun__dlm WHERE ssot__FlowRunStatus__c = 'Error' AND ssot__CompletedDateTime__c >= <WINDOW_START> GROUP BY ssot__FlowVersionId__c ORDER BY MAX(ssot__CompletedDateTime__c) DESC LIMIT 100" })
 ```
-`errorReason` and `errorDetail` are one sample from the flow's errored runs, not necessarily the latest; say "for example" if more than one run errored. Zero rows means **no flow run errored in the window** — not an unavailability; add no flow item and skip 2b and 2c. When 2b and 2c both succeed and keep no marketing flow, treat it the same as zero rows — unless 2a returned exactly its limit, since errored flows past the limit were never read: then keep the row-cap note on the `unavailable` line and never say "no flows errored" or use the flows all-clear line. When flow health was skipped, never say "no flows errored" or use the flows all-clear line. When the user asked whether flows or journeys failed, answer it on the card: add "no flows errored" to the `subtitle` (step 7), or use the flows all-clear line (step 7) when there is no card. Write no separate sentence about it.
+`errorReason` and `errorDetail` are one sample from the flow's errored runs, not necessarily the latest; say "for example" if more than one run errored. Zero rows means **no flow run errored in the window** — not an unavailability; add no flow item and skip 2b and 2c. When 2b and 2c both succeed and keep no marketing flow, treat it the same as zero rows — unless 2a returned exactly its limit, since errored flows past the limit were never read: then keep the row-cap note on the `unavailable` line and never say "no failed flow runs" or use the flows all-clear line. When flow health was skipped, never say "no failed flow runs" or use the flows all-clear line. When the user asked whether flows or journeys failed, answer it on the card: add "no failed flow runs" to the `subtitle` (step 7), or use the flows all-clear line (step 7) when there is no card. Write no separate sentence about it.
 
 **2b — Resolve each `ssot__FlowVersionId__c` to its flow *and* its campaign in one read.** A DMO version id is either a `FlowRecordVersion.Id` (prefix `10v`) or a core flow version id (prefix `301`, resolved in 2c); send every 2a id to both reads. For a `10v` id, traverse its parent `FlowRecord` (and the parent's polymorphic `AssociatedRecord`) in the same query, so version → flow → campaign resolves in a single call (no separate `FlowRecord` lookup):
 ```
@@ -135,7 +135,7 @@ If that read returns no row for a flow, still report the flow by its label, unde
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
   queryParams: { "q": "SELECT Id FROM FlowDefinitionView LIMIT 1" })
 ```
-No row means the definitions are hidden from this user, not deleted: never drop an id as deleted; name "flow definitions" on the `unavailable` line and never say "no flows errored".
+No row means the definitions are hidden from this user, not deleted: never drop an id as deleted; name "flow definitions" on the `unavailable` line and never say "no failed flow runs".
 
 **One item per flow.** Two version ids can belong to the same flow (two errored versions, or a `10v` and a `301` id). Merge their rows into one item — same `FlowRecord` Id (2b's `FlowRecordId`, the `FlowRecord` read's `Id`), else same `FlowDefinitionViewId` — summing `errorRuns` and keeping the latest `lastError`.
 
@@ -264,7 +264,7 @@ A single category must never monopolize the card and bury the rest — fifteen l
 When the ranked list from step 6 is assembled, call `display_widget` — a single ranked-action-list card. Render it whenever any item qualifies, including for a narrow question whose answer is no ("did any journeys fail?" with no errored runs): the card carries the rest of the briefing. **The moment that call returns success, your turn is over: compose no assistant message at all.** The card is the entire answer; any text after a successful call is an error — specifically do **not** (a) open with a state summary (*"Nothing is broken or due today…"*, *"Here's your check-in…"*), (b) restate, count, or paraphrase the card's items or figures (*"…lists 7 items. Spring Launch 29 days…"*), or (c) describe the card's controls (*"Each item has a button…"*, *"…link to the record"*). The user already sees all of that, so repeating it is redundant. The only text that may accompany a successful call is one line **before** it: the change-request line (Rules) when the user asked for a change, otherwise an optional render-wait notice — never after; the fallback below applies solely when `display_widget` is unavailable or errors.
 
 - `widgetDefinition` must be a native JSON object, not a quoted string, and every button ends `"}}]}}}`. Never leave a `{{…}}` token unresolved. Keep the template's nesting: `tile/widget` is the one outer card, so never wrap its content in another `tile/container`.
-- `title` is always "Marketing Check-In"; `countBadge` is the count of rendered items — a step-6b grouped item counts as one ("3 items", "1 item"); `subtitle` is today's date then "· ranked by urgency" — and when the user named a non-default window, name that span too (e.g. "Since Thu, Oct 15 · ranked by urgency"), so the reader knows which window the briefing covers. When step 2 asks for it, put "no flows errored" before "ranked by urgency" ("Since Sat, Nov 14 · no flows errored · ranked by urgency").
+- `title` is always "Marketing Check-In"; `countBadge` is the count of rendered items — a step-6b grouped item counts as one ("3 items", "1 item"); `subtitle` is today's date then "· ranked by urgency" — and when the user named a non-default window, name that span too (e.g. "Since Thu, Oct 15 · ranked by urgency"), so the reader knows which window the briefing covers. When step 2 asks for it, put "no failed flow runs" before "ranked by urgency" ("Since Sat, Nov 14 · no failed flow runs · ranked by urgency").
 - `items` is the step-6 ranked list (after the step-6b grouping), highest urgency first, **capped at 7** — a grouped item counts as a single item toward the cap. Collapse the five tiers to three priorities: **High / `error`** = Broken & live or Due today; **Medium / `warning`** = Waiting on you; **Low / `secondary`** = This week or Performance note.
 - Each item's `ctaLabel` is the 2–4 word next step. `ctaMsg` is the plain request the user would type: the next-step verb plus the record — "Diagnose …" (problems), "Finish …" or "Prepare …" (drafts and dates), "Review results for …" (results). Never name a skill in `ctaMsg`; the verb routes it.
 - Each item may carry an optional **`recordUrl`** — the Salesforce deeplink to its primary record, `https://<instanceUrl>/lightning/r/<SObjectType>/<Id>/view` (`<instanceUrl>` from step 0). When present it renders as a secondary **"Open in Salesforce"** button via `action/openLink`. **Not every item maps to a single record — set `recordUrl` only when one clearly does, and omit the key otherwise** (the button is then dropped). Map by item type:
@@ -533,7 +533,7 @@ All clear — nothing needs your attention right now.
 ```
 When step 2 asks for the flow answer, use this line instead:
 ```
-All clear — no flows errored, and nothing else needs your attention right now.
+All clear — no failed flow runs, and nothing else needs your attention right now.
 ```
 ## Text — fallback only, never after a successful `display_widget`
 

@@ -26,7 +26,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.4/sales-cloud/using-display-widget/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.5/sales-cloud/using-display-widget/SKILL.md"
 }
 ```
 
@@ -219,7 +219,7 @@ Attributes are optional unless marked **required**. Enum values are the full set
     yourself (e.g. `"$4,200,000"`, `"2026-07-01"`). Missing keys render empty.
 
 Other available blocks (same `{definition, attributes, children}` shape; see
-`widget-definition.schema.json` for their attributes):
+`references/widget-definition.schema.json` for their attributes):
 `tile/image`, `tile/icon`, `tile/avatar`, `tile/button`, `tile/buttonMenu` +
 `tile/menuItem`, `tile/code`, `tile/richText`, `tile/timeline`, `tile/rangeband`,
 `tile/scatter`, `tile/tabSet` + `tile/tab`,
@@ -380,7 +380,7 @@ is all the user sees — it must stand on its own, not say "rendered a widget."
 
 ## Related
 
-- `widget-definition.schema.json` (this skill's directory) — the full JSON Schema for the widget-definition
+- `references/widget-definition.schema.json` — the full JSON Schema for the widget-definition
   renderer envelope and every tile block, with a description on each property and
   the complete enum sets. Validate a widget definition against it, or read it as the exhaustive
   attribute reference behind the vocabulary above.
