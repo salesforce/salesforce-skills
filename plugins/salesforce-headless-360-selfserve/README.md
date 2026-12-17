@@ -92,6 +92,7 @@ sandbox or Developer org before production.
 
 ## Docs
 
+- Salesforce in Grok Bot help (official): https://help.salesforce.com/s/articleView?id=platform.grok_about.htm&type=5
 - Headless 360 MCP server: https://developer.salesforce.com/docs/platform/hosted-mcp-servers/references/reference/headless-360-mcp.html
 - Create an External Client App: https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/create-external-client-app.html
 - Configure Cursor: https://developer.salesforce.com/docs/platform/hosted-mcp-servers/guide/cursor.html
