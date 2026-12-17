@@ -77,11 +77,11 @@ dispatch(method: "POST", url: "/services/data/<apiVersion>/actions/standard/assi
 
 ```
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-         queryParams: { "q": "SELECT Id, TargetId, State FROM ActionCadenceTracker WHERE ActionCadenceId = '[cadenceId]'" })
+         queryParams: { "q": "SELECT Id, TargetId, State, toLabel(State) StateLabel FROM ActionCadenceTracker WHERE ActionCadenceId = '[cadenceId]'" })
 ```
 
 ```
-✅ Enrolled [N] target(s) into [Cadence Name]: [names/Ids] - all Running.
+✅ Enrolled [N] target(s) into [Cadence Name]: [names/Ids] - all [StateLabel, e.g. Running].
 ```
 
 Report any input whose `isSuccess` was false with the exact error, and don't claim an enrollment that didn't confirm in the tracker.
@@ -128,11 +128,11 @@ Removing prospects from live outreach is a write - keep it behind the propose �
 
 ```
 dispatch_readonly(method: "GET", url: "/services/data/<apiVersion>/query",
-         queryParams: { "q": "SELECT Id, TargetId, State, CompletionReason, CompletionDisposition FROM ActionCadenceTracker WHERE ActionCadenceId = '[cadenceId]'" })
+         queryParams: { "q": "SELECT Id, TargetId, State, toLabel(State) StateLabel, CompletionReason, toLabel(CompletionReason) CompletionReasonLabel, CompletionDisposition FROM ActionCadenceTracker WHERE ActionCadenceId = '[cadenceId]'" })
 ```
 
 ```
-✅ Removed [N] target(s) from [Cadence Name]: [names/Ids] - trackers now Complete (ManuallyRemoved).
+✅ Removed [N] target(s) from [Cadence Name]: [names/Ids] - trackers now [StateLabel] ([CompletionReasonLabel]), e.g. Complete (ManuallyRemoved).
 ```
 
 Report any input whose `isSuccess` was false with the exact error, and don't claim a removal that didn't land as `Complete` in the tracker.

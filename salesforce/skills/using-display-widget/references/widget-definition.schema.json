@@ -86,6 +86,7 @@
           "enum": [
             "tile/accordion",
             "tile/accordionItem",
+            "tile/agentforceGridPanel",
             "tile/avatar",
             "tile/badge",
             "tile/button",

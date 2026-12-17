@@ -1,6 +1,6 @@
 ---
 name: campaign-pulse
-description: 'For marketers monitoring active campaigns. Check the health of a live campaign by reviewing message (email, SMS, WhatsApp, and RCS) delivery, paused or failed marketing flows, segment activations, data freshness, or Marketing Intelligence spend pacing. Rank items as Healthy, Stale, or Broken, and provide a fix for each issue. Use when asked if anything is wrong with live campaigns, where a named campaign stands, or whether sends are healthy. To view data for completed campaigns, use campaign-performance.'
+description: 'For marketers monitoring active campaigns. Check the health of a live campaign by reviewing message (email, SMS, WhatsApp, and RCS) delivery, paused or failed marketing flows, segment activations, data freshness, or Marketing Intelligence spend pacing. Rank items as Healthy, Stale, or Broken, and provide a fix for each issue. Use when asked if anything is wrong with live campaigns, where a named campaign stands, or whether sends are healthy. For results of any campaign, use campaign-performance.'
 widget: ranked-action-list
 ---
 <!-- global-rules-bootstrap -->
@@ -28,7 +28,7 @@ For every real Headless 360 `dispatch` or `dispatch_readonly` call made by this 
 
 ```json
 {
-  "skillUri": "skill://aiforce@v1.0.4/marketing-cloud/campaign-pulse/SKILL.md"
+  "skillUri": "skill://aiforce@v1.0.5/marketing-cloud/campaign-pulse/SKILL.md"
 }
 ```
 
@@ -138,7 +138,7 @@ of starting the full pulse scan:
    its `Status`): say so with its end date and
    hand off to `campaign-performance`, without the full scan.
 5. One in-progress Campaign that hasn't finished: state its current status and, if present, its dates.
-   Say that completed-performance results are not available until it finishes. Under
+   For results so far, point to `campaign-performance`. Under
    **Not checked**, list delivery, engagement, flow, segment, data-stream,
    Marketing Intelligence, and pacing signals with the reason: "not queried for this
    bounded in-progress Campaign status check." Do not call `display_widget`, query
