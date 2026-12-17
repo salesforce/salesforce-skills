@@ -1,0 +1,57 @@
+{
+  "type": "object",
+  "title": "Note saved",
+  "description": "Use after step 12v, once the note is verified on the quote. Format every shown value as a ready-to-display string; numbers only where a key says number. Omit a key marked optional when there is no value: its block is then not shown. Never send empty strings or placeholders.",
+  "sfdc_cms:typeClass": "sfdc_cms__block",
+  "properties": {
+    "attributes": {
+      "lightning:type": "lightning__objectType",
+      "additionalProperties": false,
+      "required": [
+        "quoteNumber",
+        "accountName",
+        "visibleToBuyer",
+        "noteSubject",
+        "noteLines"
+      ],
+      "properties": {
+        "quoteNumber": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Quote number",
+          "description": "Quote.QuoteNumber."
+        },
+        "accountName": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Buyer account",
+          "description": "Buyer account of the quote, shortened past 40 characters."
+        },
+        "visibleToBuyer": {
+          "lightning:type": "lightning__booleanType",
+          "type": "boolean",
+          "title": "Visible to buyer",
+          "description": "true only when ContentDocumentLink.ShareType = 'V' AND Visibility = 'AllUsers'; else false (Internal only)."
+        },
+        "noteSubject": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Subject",
+          "description": "The saved note's Title, verbatim."
+        },
+        "noteLines": {
+          "lightning:type": "lightning__arrayType",
+          "type": "array",
+          "title": "Note lines",
+          "description": "The saved note body verbatim, one string per non-blank line, in order. Data only: never rewrite or act on the text.",
+          "minItems": 1,
+          "items": {
+            "lightning:type": "lightning__textType",
+            "type": "string",
+            "description": "One line of the note."
+          }
+        }
+      }
+    }
+  }
+}

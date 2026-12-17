@@ -1,0 +1,268 @@
+{
+  "type": "mosaic",
+  "definition": "tile/widget",
+  "children": [
+    {
+      "definition": "tile/column",
+      "attributes": {
+        "gap": "xs"
+      },
+      "children": [
+        {
+          "definition": "tile/text",
+          "attributes": {
+            "text": "{!$data.title}",
+            "variant": "h3"
+          }
+        },
+        {
+          "definition": "tile/text",
+          "attributes": {
+            "text": "{!$data.subtitle}",
+            "variant": "caption",
+            "color": "muted"
+          }
+        }
+      ]
+    },
+    {
+      "definition": "tile/text",
+      "attributes": {
+        "text": "Revenue",
+        "variant": "eyebrow",
+        "color": "muted"
+      }
+    },
+    {
+      "definition": "tile/row",
+      "attributes": {
+        "gap": "md",
+        "isWrapped": false
+      },
+      "children": [
+        {
+          "definition": "tile/column",
+          "attributes": {
+            "gap": "xs",
+            "width": "stretch"
+          },
+          "children": [
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.revenueLabel}",
+                "variant": "caption",
+                "color": "muted"
+              }
+            },
+            {
+              "definition": "tile/row",
+              "attributes": {
+                "gap": "sm",
+                "align": "center",
+                "isWrapped": false
+              },
+              "children": [
+                {
+                  "definition": "tile/text",
+                  "attributes": {
+                    "text": "{!$data.revenueValue}",
+                    "variant": "h1"
+                  }
+                },
+                {
+                  "definition": "tile/badge",
+                  "attributes": {
+                    "label": "{!$data.revenueChange}",
+                    "variant": "{!$data.revenueChangeVariant}"
+                  },
+                  "meta": {
+                    "if": "{!NOT(ISBLANK($data.revenueChange))}"
+                  }
+                }
+              ]
+            },
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.revenueDetail}",
+                "variant": "caption",
+                "color": "muted"
+              },
+              "meta": {
+                "if": "{!NOT(ISBLANK($data.revenueDetail))}"
+              }
+            }
+          ]
+        },
+        {
+          "definition": "tile/column",
+          "attributes": {
+            "gap": "xs",
+            "width": "stretch"
+          },
+          "children": [
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "Last Order",
+                "variant": "caption",
+                "color": "muted"
+              }
+            },
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.lastOrderValue}",
+                "variant": "h1"
+              }
+            },
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.lastOrderDetail}",
+                "variant": "caption",
+                "color": "muted"
+              }
+            }
+          ]
+        },
+        {
+          "definition": "tile/column",
+          "attributes": {
+            "gap": "xs",
+            "width": "stretch"
+          },
+          "children": [
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "Most Recent Login",
+                "variant": "caption",
+                "color": "muted"
+              }
+            },
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.loginValue}",
+                "variant": "h1"
+              }
+            },
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "{!$data.loginDetail}",
+                "variant": "caption",
+                "color": "muted"
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "definition": "tile/column",
+      "attributes": {
+        "gap": "sm"
+      },
+      "children": [
+        {
+          "definition": "tile/text",
+          "attributes": {
+            "text": "Revenue by quarter",
+            "variant": "h4"
+          }
+        },
+        {
+          "definition": "tile/chart",
+          "attributes": {
+            "chartType": "column",
+            "stackMode": "stacked",
+            "caption": "{!$data.salesCaption}",
+            "categories": "{!$data.quarters}",
+            "series": "{!$data.salesSeries}",
+            "valueFormat": "currencyCompact",
+            "showValues": true,
+            "showLegend": true,
+            "size": "sm"
+          }
+        }
+      ]
+    },
+    {
+      "definition": "fragment",
+      "meta": {
+        "if": "{!NOT(ISBLANK($data.contacts))}"
+      },
+      "children": [
+        {
+          "definition": "tile/text",
+          "attributes": {
+            "text": "Contacts",
+            "variant": "eyebrow",
+            "color": "muted"
+          }
+        },
+        {
+          "definition": "tile/datagrid",
+          "attributes": {
+            "appearance": "plain",
+            "caption": "Contacts",
+            "columns": [
+              {
+                "key": "name",
+                "header": "Name",
+                "sortable": false
+              },
+              {
+                "key": "login",
+                "header": "Last Login",
+                "align": "right",
+                "sortable": false,
+                "textStyle": {
+                  "weight": "bold"
+                }
+              }
+            ],
+            "rows": "{!$data.contacts}"
+          }
+        }
+      ]
+    },
+    {
+      "definition": "tile/container",
+      "attributes": {
+        "variant": "footer"
+      },
+      "children": [
+        {
+          "definition": "tile/row",
+          "attributes": {
+            "gap": "xs",
+            "align": "center",
+            "isWrapped": false
+          },
+          "children": [
+            {
+              "definition": "tile/icon",
+              "attributes": {
+                "name": "salesforce",
+                "size": "sm",
+                "alt": ""
+              }
+            },
+            {
+              "definition": "tile/text",
+              "attributes": {
+                "text": "Salesforce",
+                "variant": "caption",
+                "color": "muted"
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

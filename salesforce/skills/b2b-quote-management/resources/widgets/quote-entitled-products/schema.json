@@ -1,0 +1,122 @@
+{
+  "type": "object",
+  "title": "Eligible free samples",
+  "description": "Use after step 6c for the products this buyer is entitled to as free samples. Format every shown value as a ready-to-display string; numbers only where a key says number. Omit a key marked optional when there is no value: its block is then not shown. Never send empty strings or placeholders.",
+  "sfdc_cms:typeClass": "sfdc_cms__block",
+  "properties": {
+    "attributes": {
+      "lightning:type": "lightning__objectType",
+      "additionalProperties": false,
+      "required": [
+        "subtitle",
+        "entitlementRows",
+        "footerCaption"
+      ],
+      "properties": {
+        "subtitle": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Subtitle",
+          "description": "`<buyer account> · <store> · <policy name(s)> · <Quote pricebook name>`, `<store>` the store from step 2s and the policy names from step 6b."
+        },
+        "entitlementRows": {
+          "lightning:type": "lightning__arrayType",
+          "type": "array",
+          "title": "Entitled products",
+          "description": "The first 5 Page-1 rows from step 6c, in query order. When you send a recommendation, leave the recommended product out of these rows.",
+          "minItems": 1,
+          "maxItems": 5,
+          "items": {
+            "lightning:type": "lightning__objectType",
+            "type": "object",
+            "description": "One entitled product.",
+            "additionalProperties": false,
+            "required": [
+              "product",
+              "price"
+            ],
+            "properties": {
+              "product": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "Product2.Name, shortened past 40 characters."
+              },
+              "family": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "Product2.Family. Omit when blank."
+              },
+              "tag": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "`On quote` when the product is already on the quote. Omit otherwise; never `Recommended` (a recommendation goes in the recommended* keys)."
+              },
+              "price": {
+                "lightning:type": "lightning__objectType",
+                "type": "object",
+                "description": "PricebookEntry.UnitPrice as {value, display}: the raw number and the same `$1,234.56` string as the headline figures (store currency, cents always).",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "display"
+                ],
+                "properties": {
+                  "value": {
+                    "lightning:type": "lightning__numberType",
+                    "type": "number",
+                    "description": "Raw amount, for sorting."
+                  },
+                  "display": {
+                    "lightning:type": "lightning__textType",
+                    "type": "string",
+                    "description": "The amount as shown, `$1,234.56` in store currency."
+                  }
+                }
+              },
+              "addLabel": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "`Add free sample`. Omit when the product is already on the quote."
+              },
+              "addMessage": {
+                "lightning:type": "lightning__textType",
+                "type": "string",
+                "description": "`Add the <Product2.Name> as a free sample.` (full name). Omit when the product is already on the quote."
+              }
+            }
+          }
+        },
+        "footerCaption": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Footer caption",
+          "description": "`Showing <shown> of <total> entitled products`, total from the step 6d count."
+        },
+        "catalogMessage": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Catalog message",
+          "description": "`Show all products <buyer account> is entitled to`. Only when the total exceeds the rows shown; omit otherwise (hides the button)."
+        },
+        "recommendedProduct": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Recommended product",
+          "description": "Optional. Product2.Name of one step 6c product to suggest, shortened past 40 characters. Pick it by the SKILL.md 6c \"Suggesting is not picking\" order, first that applies: (1) another variant of a quote line's product, as step 6f returns it (it shares the line's VariantParentId; look-alike names don't count); (2) the same Product2.Family as a quote line. Never a reason you can't point to, such as margin, popularity or price, and never a quote note. Send all three recommended* keys or none; with none, no card is shown. Only when step 6c returned 2 or more products that are not on the quote."
+        },
+        "recommendedDetail": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Recommended detail",
+          "description": "Optional, with recommendedProduct. `<price> · <family> · <reason>`. The reason states only what steps 5 and 6f show, e.g. `another variant of the PrecisionBearing 6205 - Steel on the quote` or `same family as the CeramicBearing 6006 on the quote`. Omit the family part when Product2.Family is blank."
+        },
+        "recommendedAddMessage": {
+          "lightning:type": "lightning__textType",
+          "type": "string",
+          "title": "Recommended add message",
+          "description": "Optional, with recommendedProduct. `Add the <Product2.Name> as a free sample.` (full name). The merchant sends it by clicking the card's button; it never adds the line by itself."
+        }
+      }
+    }
+  }
+}
